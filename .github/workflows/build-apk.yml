@@ -27,9 +27,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Parse Staging Payload & Generate Capacitor Android Project
         env:
           BUILD_TAG: ${{ github.event.inputs.build_tag }}
@@ -47,9 +44,9 @@ jobs:
               name: "apkforge-app",
               version: data.app_version,
               dependencies: {
-                "@capacitor/core": "^6.0.0",
-                "@capacitor/cli": "^6.0.0",
-                "@capacitor/android": "^6.0.0"
+                "@capacitor/core": "6.1.2",
+                "@capacitor/cli": "6.1.2",
+                "@capacitor/android": "6.1.2"
               }
             }, null, 2));
             fs.writeFileSync("capacitor.config.json", JSON.stringify({
@@ -61,20 +58,25 @@ jobs:
           npm install
           npx cap add android
 
-      - name: Inject Custom App Icon & Build Release APK
+      - name: Inject Custom App Icon & Build APK
         run: |
           if [ -f "icon.png" ]; then
-            for dir in android/app/src/main/res/mipmap-*; do
-              cp icon.png "$dir/ic_launcher.png"
-              cp icon.png "$dir/ic_launcher_round.png"
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for dir in android/app/src/main/res/mipmap-*dpi; do
+              if [ -d "$dir" ]; then
+                cp icon.png "$dir/ic_launcher.png"
+                cp icon.png "$dir/ic_launcher_round.png"
+                cp icon.png "$dir/ic_launcher_foreground.png"
+              fi
             done
           fi
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../app-release-signed.apk
 
       - name: Cleanup Staging File
+        if: always()
         env:
           BUILD_TAG: ${{ github.event.inputs.build_tag }}
         run: |
