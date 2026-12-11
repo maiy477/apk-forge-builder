@@ -3,1426 +3,1888 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>APK Forge Studio — Android Package Compiler</title>
+    <title>ZENITH — Focus & Clarity</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        obsidian: '#070A12',
-                        surface: '#101624',
-                        surfaceLight: '#172033',
-                        accent: '#6366F1',
-                        accentHover: '#4F46E5',
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
     <style>
-        body {
-            background-color: #070A12;
-            background-image: 
-                radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.12) 0%, transparent 42%),
-                radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 38%);
-            color: #F8FAFC;
-            -webkit-tap-highlight-color: transparent;
+        html, body {
+            background-color: #050507;
+            color: #ffffff;
             overflow-x: hidden;
+            max-width: 100vw;
+            touch-action: pan-y;
+            -webkit-tap-highlight-color: transparent;
         }
-        .glass-panel {
-            background: rgba(16, 22, 36, 0.82);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+
+        /* Soft Aurora Glow */
+        .aurora-top {
+            position: fixed;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140vw;
+            height: 420px;
+            background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.22) 0%, rgba(14, 165, 233, 0.08) 45%, transparent 75%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Living Energy Sphere */
+        .energy-sphere-wrap {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sphere-glow {
+            position: absolute;
+            inset: 12px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 30%, #34d399, #059669 55%, #064e3b 100%);
+            box-shadow: 0 0 60px rgba(16, 185, 129, 0.35), inset 0 0 30px rgba(255, 255, 255, 0.35);
+            animation: floatOrb 5s ease-in-out infinite;
+        }
+
+        .sphere-ring-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            animation: spinSlow 18s linear infinite;
+        }
+
+        .sphere-ring-outer::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: #6ee7b7;
+            box-shadow: 0 0 12px #6ee7b7;
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: scale(1) translateY(0px); }
+            50% { transform: scale(1.03) translateY(-4px); }
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Minimalist Glass Pill */
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .glass-card {
+            background: rgba(18, 19, 26, 0.78);
             border: 1px solid rgba(255, 255, 255, 0.07);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
         }
-        .floating-dock {
-            background: rgba(13, 19, 32, 0.88);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(99, 102, 241, 0.12);
+
+        /* Sleek Milestone Unlocked Card & Badge */
+        .milestone-unlocked-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 19, 26, 0.92) 60%, rgba(245, 158, 11, 0.06) 100%);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            box-shadow: 0 6px 22px -8px rgba(16, 185, 129, 0.22);
         }
-        .glass-input {
-            background: rgba(7, 10, 18, 0.75);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.2s ease;
+
+        .trophy-badge {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+            position: relative;
+            overflow: hidden;
         }
-        .glass-input:focus {
-            border-color: #6366F1;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-            outline: none;
+
+        .trophy-badge::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 45%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.55), transparent);
+            transform: rotate(25deg);
+            animation: badgeShine 4s infinite ease-in-out;
         }
-        .phone-mockup-bg {
-            background: linear-gradient(145deg, #11192C 0%, #0A0F1D 55%, #161433 100%);
-            background-image: 
-                radial-gradient(circle at 75% 25%, rgba(99, 102, 241, 0.22) 0%, transparent 55%),
-                linear-gradient(145deg, #11192C 0%, #0A0F1D 100%);
+
+        @keyframes badgeShine {
+            0%, 60% { left: -60%; }
+            100% { left: 140%; }
         }
-        ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #26314A; border-radius: 9999px; }
-        .tab-panel { display: none; }
-        .tab-panel.active { display: block; animation: fadeSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
-        @keyframes fadeSlide {
-            from { opacity: 0; transform: translateY(8px); }
+
+        /* Smooth Screen Transition */
+        .screen {
+            display: none !important;
+            animation: fadeIn 0.25s ease-out;
+        }
+        .screen.active {
+            display: block !important;
+        }
+        #screen-home.active {
+            display: flex !important;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Smooth Breath Orb Transition */
+        #breath-orb {
+            transition: transform 3.8s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 3.8s ease, border-color 1s ease;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white pb-32">
+<body class="font-sans antialiased min-h-screen flex flex-col justify-between pb-24 selection:bg-emerald-400 selection:text-black">
 
-    <!-- Header Ramping & Proporsional -->
-    <header class="sticky top-0 z-30 bg-[#070A12]/80 backdrop-blur-xl border-b border-white/[0.06] px-4 py-3">
-        <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
-                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                        <polyline points="2 17 12 22 22 17"></polyline>
-                        <polyline points="2 12 12 17 22 12"></polyline>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="text-sm font-bold tracking-tight text-white truncate">APK FORGE</h1>
-                        <span class="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">v3.6</span>
-                    </div>
-                    <p class="text-[11px] text-slate-400 truncate">Studio Paket Android</p>
-                </div>
-            </div>
+    <div class="aurora-top"></div>
 
-            <div id="engineStatusPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/90 border border-white/10 text-[11px] shrink-0">
-                <span id="engineStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="engineStatusText" class="text-slate-300 font-medium">Siap Pakai</span>
-            </div>
+    <!-- MINIMAL TOP BAR -->
+    <header class="relative z-20 max-w-md w-full mx-auto px-5 pt-6 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+            <span class="font-display font-bold text-base tracking-widest text-white">ZENITH</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span id="top-level-badge" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-emerald-300">
+                Lv.1 • 50 XP
+            </span>
+            <button onclick="openSettings()" class="glass-pill p-2 rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition cursor-pointer" aria-label="Pengaturan">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            </button>
         </div>
     </header>
 
-    <!-- Notifikasi Banner Mengambang -->
-    <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="relative z-10 max-w-md w-full mx-auto px-5 flex-1 flex flex-col">
 
-    <!-- Konten Utama -->
-    <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-4">
+        <!-- ==================== TAB 1: HOME ==================== -->
+        <section id="screen-home" class="screen active flex-1 flex flex-col justify-between py-3">
 
-        <!-- ==================== TAB 1: STUDIO ==================== -->
-        <section id="panel-studio" class="tab-panel active space-y-4">
+            <!-- Status Pill -->
+            <div class="flex justify-center">
+                <div id="status-chip" class="glass-pill px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs font-medium text-zinc-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="status-chip-text">Hari ke-1 • Fokus Penuh</span>
+                </div>
+            </div>
 
-            <!-- Mini Mockup Layar Utama HP -->
-            <div class="glass-panel rounded-3xl p-4 relative overflow-hidden">
-                <div class="flex items-center justify-between mb-3 px-1">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                            <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                        </svg>
-                        Simulasi Layar Utama
-                    </span>
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full font-medium">4-Layer Safe</span>
-                        <span id="previewVersionBadge" class="text-[10px] font-mono text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded-full border border-indigo-500/25">v1.0.0</span>
+            <!-- CENTERPIECE: LIVING ENERGY SPHERE -->
+            <div class="my-6 flex flex-col items-center justify-center">
+                <div class="energy-sphere-wrap">
+                    <div class="sphere-ring-outer"></div>
+                    <div class="sphere-glow"></div>
+                    <div class="relative z-10 text-center">
+                        <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-100/80">HARI BERSIH</div>
+                        <div id="hero-days" class="font-display text-7xl font-bold text-white tracking-tight leading-none my-1 drop-shadow-md">0</div>
+                        <div id="hero-clock" class="font-display text-sm font-semibold text-emerald-100/90 tracking-wider">00j 00m 00d</div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-12 gap-3.5 items-center">
-                    <div class="col-span-5 phone-mockup-bg rounded-2xl border border-white/15 p-3 flex flex-col items-center justify-between aspect-[4/4.3] shadow-inner relative">
-                        <div class="w-full flex items-center justify-between text-[9px] font-mono text-slate-400 px-0.5">
-                            <span>09:41</span>
-                            <div class="flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-                                <span class="w-2.5 h-1.5 rounded-sm bg-slate-400/70"></span>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col items-center justify-center my-auto w-full">
-                            <div id="launcherIconFrame" class="w-14 h-14 rounded-[16px] bg-gradient-to-br from-slate-800 to-slate-900 border border-white/20 shadow-xl flex items-center justify-center overflow-hidden transition-transform duration-300">
-                                <svg id="defaultLauncherSvg" class="w-7 h-7 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="3" width="18" height="18" rx="4"></rect>
-                                    <path d="M8 12h8"></path>
-                                    <path d="M12 8v8"></path>
-                                </svg>
-                                <img id="previewIconImg" src="" alt="Ikon APK" class="w-full h-full object-cover hidden">
-                            </div>
-                            <span id="previewAppName" class="mt-2 text-[10px] font-medium text-white text-center truncate w-full px-1 drop-shadow">Aplikasi Baru</span>
-                        </div>
-
-                        <div class="w-4/5 h-2 rounded-full bg-white/10 backdrop-blur-md"></div>
+                <!-- Clean Milestone Bar -->
+                <div class="w-full max-w-[260px] mt-6">
+                    <div class="flex justify-between text-[11px] font-medium text-zinc-400 mb-1.5">
+                        <span id="next-goal-label">Target: Hari ke-1</span>
+                        <span id="next-goal-pct" class="text-emerald-400 font-bold">0%</span>
                     </div>
-
-                    <div class="col-span-7 space-y-2.5 pl-1">
-                        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-white/[0.06]">
-                            <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Package ID</span>
-                            <p id="previewPackageText" class="text-xs font-mono text-indigo-300 truncate mt-0.5">com.apkforge.aplikasibaru</p>
-                        </div>
-                        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-white/[0.06]">
-                            <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Sumber Input</span>
-                            <p id="previewSourceSummary" class="text-xs text-slate-200 truncate mt-0.5">Link Web (HTTPS)</p>
-                        </div>
+                    <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div id="next-goal-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-500" style="width: 2%"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Langkah 1: Sumber Konten -->
-            <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold flex items-center justify-center">1</span>
-                        <h2 class="text-sm font-semibold text-white">Sumber Paket APK</h2>
+            <!-- 2 PRIMARY ACTIONS -->
+            <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="openCheckin()" class="glass-card hover:bg-white/[0.06] active:scale-[0.98] p-4 rounded-3xl flex flex-col items-start justify-between h-28 transition cursor-pointer">
+                        <div class="w-9 h-9 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-sm font-bold text-white">Check-In</div>
+                            <div class="text-[11px] text-zinc-400">Lapor & +50 XP</div>
+                        </div>
+                    </button>
+
+                    <button onclick="openSOS()" class="bg-gradient-to-br from-rose-500/20 to-rose-900/20 border border-rose-500/30 hover:border-rose-400/50 active:scale-[0.98] p-4 rounded-3xl flex flex-col items-start justify-between h-28 transition cursor-pointer">
+                        <div class="w-9 h-9 rounded-2xl bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-500/30">
+                            <i data-lucide="flame" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-sm font-bold text-rose-200">Lagi Tergoda?</div>
+                            <div class="text-[11px] text-rose-300/80">Buka Mode SOS</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Dynamic Motivation Deck -->
+                <div class="glass-card rounded-2xl p-3.5 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span id="quote-tag" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> Alasan Utama Lu
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="nextQuote(true)" class="p-1.5 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer" title="Ganti Kutipan">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="openMotivation()" class="p-1.5 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer" title="Edit Alasan Utama">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </div>
-                    <span class="text-[11px] text-slate-400">Pilih salah satu</span>
+                    <p id="mini-quote" onclick="nextQuote(true)" class="text-xs sm:text-[13px] text-zinc-200 leading-relaxed min-h-[36px] transition-opacity duration-300 cursor-pointer">
+                        "Masa depan gua terlalu berharga buat ditukar sama kesenangan sesaat. Gua pegang kendali penuh atas diri gua."
+                    </p>
+                    <div class="w-full h-[2px] bg-white/5 rounded-full overflow-hidden mt-2.5">
+                        <div id="quote-timer-bar" class="h-full bg-emerald-400/50 transition-all duration-1000 ease-linear" style="width: 100%"></div>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-950/90 border border-white/[0.08]">
-                    <button type="button" id="srcBtn-link" class="src-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-md transition-all">
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                        </svg>
-                        <span>Link Web</span>
-                    </button>
-                    <button type="button" id="srcBtn-html" class="src-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all">
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="16 18 22 12 16 6"></polyline>
-                            <polyline points="8 6 2 12 8 18"></polyline>
-                        </svg>
-                        <span>Kode HTML</span>
-                    </button>
-                    <button type="button" id="srcBtn-file" class="src-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all">
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                        </svg>
-                        <span>File HTML</span>
+                <!-- QUICK PULSE SUMMARY (3 MINI PILLS) -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <div onclick="goTab('habits')" class="glass-card hover:bg-white/[0.06] rounded-2xl p-3 text-center cursor-pointer transition">
+                        <div class="text-[10px] font-semibold text-zinc-400">Misi Hari Ini</div>
+                        <div id="home-habit-summary" class="font-display text-sm font-bold text-emerald-400 mt-0.5">0 / 4</div>
+                    </div>
+                    <div onclick="goTab('progress')" class="glass-card hover:bg-white/[0.06] rounded-2xl p-3 text-center cursor-pointer transition">
+                        <div class="text-[10px] font-semibold text-zinc-400">Pangkat</div>
+                        <div id="home-rank-summary" class="font-display text-sm font-bold text-white mt-0.5 truncate">Inisiator</div>
+                    </div>
+                    <div onclick="goTab('journal')" class="glass-card hover:bg-white/[0.06] rounded-2xl p-3 text-center cursor-pointer transition">
+                        <div class="text-[10px] font-semibold text-zinc-400">Total Jurnal</div>
+                        <div id="home-log-summary" class="font-display text-sm font-bold text-sky-400 mt-0.5">1 Catatan</div>
+                    </div>
+                </div>
+
+                <!-- KOMITMEN HARIAN (DAILY PLEDGE) -->
+                <div id="daily-pledge-card" class="glass-card rounded-3xl p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="pledge-icon-wrap" class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div id="pledge-title" class="text-xs font-bold text-white">Komitmen Hari Ini</div>
+                            <div id="pledge-sub" class="text-[11px] text-zinc-400 leading-snug mt-0.5">Segel janji bersih untuk hari ini (+25 XP)</div>
+                        </div>
+                    </div>
+                    <button id="btn-pledge" onclick="signDailyPledge()" class="bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs px-4 py-2.5 rounded-full shrink-0 transition cursor-pointer">
+                        Segel
                     </button>
                 </div>
 
-                <!-- Input A: Link -->
-                <div id="inputArea-link" class="space-y-1.5">
-                    <label for="sourceUrlInput" class="block text-xs font-medium text-slate-300">Alamat URL Aplikasi Web</label>
-                    <input type="url" id="sourceUrlInput" placeholder="https://contoh-aplikasi-kamu.web.app" class="glass-input w-full rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500">
-                    <p class="text-[11px] text-slate-400">Dibungkus dalam mode layar penuh tanpa bilah browser.</p>
-                </div>
-
-                <!-- Input B: HTML -->
-                <div id="inputArea-html" class="hidden space-y-1.5">
+                <!-- AKSI PENGALIH INSTAN (ANTI-GABUT / PEMUTUS POLA) -->
+                <div class="glass-card rounded-3xl p-4 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <label for="sourceHtmlInput" class="block text-xs font-medium text-slate-300">Tempel Kode HTML / CSS / JS</label>
-                        <button type="button" id="insertSampleHtmlBtn" class="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium">Isi Contoh Kode</button>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Pemutus Pola Cepat
+                        </span>
+                        <button onclick="rollQuickAction()" class="text-[11px] font-semibold text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer">
+                            <span>Acak Tantangan</span>
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        </button>
                     </div>
-                    <textarea id="sourceHtmlInput" rows="5" placeholder="<!DOCTYPE html><html>...</html>" class="glass-input w-full rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600"></textarea>
-                </div>
-
-                <!-- Input C: File -->
-                <div id="inputArea-file" class="hidden space-y-1.5">
-                    <label class="block text-xs font-medium text-slate-300">Unggah File HTML (.html) dari Perangkat</label>
-                    <label for="sourceFileInput" class="flex flex-col items-center justify-center border border-dashed border-white/20 hover:border-indigo-500/70 rounded-2xl p-5 cursor-pointer bg-slate-950/60 transition-all">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 flex items-center justify-center mb-2">
-                            <svg class="w-5 h-5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="17 8 12 3 7 8"></polyline>
-                                <line x1="12" y1="3" x2="12" y2="15"></line>
-                            </svg>
+                    <div class="flex items-center justify-between gap-3 bg-white/[0.03] border border-white/5 rounded-2xl p-3">
+                        <div id="quick-action-text" class="text-xs font-semibold text-zinc-200 leading-relaxed">
+                            Lakukan 15x push-up atau squat sekarang juga untuk alihkan aliran darah.
                         </div>
-                        <span id="uploadedFileLabel" class="text-xs font-medium text-slate-200 text-center">Ketuk untuk memilih file proyek dari HP</span>
-                        <span class="text-[11px] text-slate-500 mt-0.5">Maksimal 15 MB (.html, .htm)</span>
-                        <input type="file" id="sourceFileInput" accept=".html,.htm" class="hidden">
-                    </label>
-                </div>
-            </div>
-
-            <!-- Langkah 2: Identitas APK -->
-            <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold flex items-center justify-center">2</span>
-                        <h2 class="text-sm font-semibold text-white">Identitas &amp; Ikon APK</h2>
-                    </div>
-                    <span class="text-[11px] text-slate-400">Wajib diisi</span>
-                </div>
-
-                <div class="flex items-center gap-3.5 bg-slate-950/50 p-3 rounded-2xl border border-white/[0.06]">
-                    <label for="appIconInput" class="relative w-16 h-16 rounded-2xl bg-slate-900 border border-white/15 hover:border-indigo-500 flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0 group transition-all">
-                        <img id="formIconPreview" src="" alt="Ikon" class="w-full h-full object-cover hidden">
-                        <div id="formIconPlaceholder" class="flex flex-col items-center text-center p-1">
-                            <svg class="w-5 h-5 text-indigo-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                <polyline points="21 15 16 10 5 21"></polyline>
-                            </svg>
-                            <span class="text-[9px] text-slate-400 mt-0.5 font-medium">Pilih Foto</span>
-                        </div>
-                        <input type="file" id="appIconInput" accept="image/*" class="hidden">
-                    </label>
-
-                    <div class="flex-1 min-w-0 space-y-0.5">
-                        <p class="text-xs font-semibold text-slate-200">Ikon Aplikasi (PNG/JPG)</p>
-                        <p class="text-[11px] text-slate-400 leading-snug">Otomatis disesuaikan ke standar <span class="text-indigo-300 font-mono">512x512 PNG</span>.</p>
-                        <p id="iconStatusText" class="text-[11px] text-amber-400 font-medium pt-0.5">Belum ada gambar dipilih</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-12 gap-3">
-                    <div class="col-span-8">
-                        <label for="appNameInput" class="block text-xs font-medium text-slate-300 mb-1">Nama Aplikasi</label>
-                        <input type="text" id="appNameInput" placeholder="Contoh: ZENITH" maxlength="30" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
-                    </div>
-                    <div class="col-span-4">
-                        <label for="appVersionInput" class="block text-xs font-medium text-slate-300 mb-1">Versi</label>
-                        <input type="text" id="appVersionInput" value="1.0.0" placeholder="1.0.0" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500">
-                    </div>
-                </div>
-
-                <div class="border-t border-white/[0.07] pt-2.5">
-                    <button type="button" id="toggleAdvancedBtn" class="w-full flex items-center justify-between text-xs font-medium text-slate-400 hover:text-white py-1">
-                        <span>Opsi Lanjutan (Package ID &amp; Orientasi)</span>
-                        <svg id="advancedChevron" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                    </button>
-                    <div id="advancedOptionsBox" class="hidden mt-2.5 space-y-3 bg-slate-950/70 p-3.5 rounded-2xl border border-white/[0.06]">
-                        <div>
-                            <label for="packageIdInput" class="block text-xs font-medium text-slate-300 mb-1">Package ID Unik Android</label>
-                            <input type="text" id="packageIdInput" value="com.apkforge.aplikasibaru" class="glass-input w-full rounded-xl px-3 py-2 text-xs font-mono text-indigo-300">
-                        </div>
-                        <div>
-                            <label for="orientationSelect" class="block text-xs font-medium text-slate-300 mb-1">Orientasi Layar</label>
-                            <select id="orientationSelect" class="glass-input w-full rounded-xl px-3 py-2 text-xs text-white">
-                                <option value="unspecified">Otomatis (Ikuti Sensor HP)</option>
-                                <option value="portrait">Potret (Berdiri / Vertikal)</option>
-                                <option value="landscape">Lanskap (Miring / Horizontal)</option>
-                            </select>
-                        </div>
+                        <button onclick="completeQuickAction()" class="glass-pill hover:bg-emerald-400 hover:text-black text-emerald-300 font-bold text-[11px] px-3 py-2 rounded-full shrink-0 transition cursor-pointer">
+                            Selesai
+                        </button>
                     </div>
                 </div>
             </div>
-
-            <!-- Konsol Progres -->
-            <div id="buildConsoleCard" class="hidden glass-panel rounded-3xl p-4 sm:p-5 border border-indigo-500/40 space-y-3">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <svg id="buildSpinnerIcon" class="w-4 h-4 text-indigo-400 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
-                        </svg>
-                        <span id="buildPhaseTitle" class="text-xs font-semibold text-white">Memproses Paket APK...</span>
-                    </div>
-                    <span id="buildPercentText" class="text-xs font-mono text-indigo-300 font-semibold">0%</span>
-                </div>
-                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden p-0.5">
-                    <div id="buildProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-                <div id="buildTerminalLog" class="bg-slate-950/90 rounded-2xl p-3 font-mono text-[11px] text-slate-300 space-y-1 max-h-36 overflow-y-auto border border-white/[0.06]"></div>
-            </div>
-
-            <!-- Tombol Build Utama -->
-            <button type="button" id="buildSubmitBtn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-semibold text-sm shadow-xl shadow-indigo-600/25 flex items-center justify-center gap-2.5 transition-all">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                </svg>
-                <span>Proses &amp; Bungkus Jadi APK Sekarang</span>
-            </button>
         </section>
 
-        <!-- ==================== TAB 2: RIWAYAT ==================== -->
-        <section id="panel-history" class="tab-panel space-y-4">
-            <div class="flex flex-col gap-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-base font-bold text-white">Riwayat Kompilasi</h2>
-                        <p class="text-[11px] text-slate-400">Arsip sukses terkunci permanen. Error dihapus manual.</p>
-                    </div>
+        <!-- ==================== TAB 2: PROGRESS & BRAIN ==================== -->
+        <section id="screen-progress" class="screen space-y-4 py-3">
+            <div>
+                <h1 class="font-display text-2xl font-bold text-white">Pemulihan Otak</h1>
+                <p class="text-xs text-zinc-400 mt-0.5">Perubahan biologis selama 90 hari</p>
+            </div>
 
-                    <div class="flex items-center gap-1 bg-slate-950/90 p-1 rounded-xl border border-white/10 shrink-0">
-                        <button type="button" id="filterBtn-all" class="filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white">Semua</button>
-                        <button type="button" id="filterBtn-success" class="filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white">Sukses</button>
-                        <button type="button" id="filterBtn-error" class="filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white">Error</button>
-                    </div>
+            <div class="grid grid-cols-3 gap-2">
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <div class="text-[10px] font-semibold text-zinc-400">Rekor</div>
+                    <div id="stat-best" class="font-display text-base font-bold text-white mt-0.5">0 Jam</div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <div class="text-[10px] font-semibold text-zinc-400">Urge Kalah</div>
+                    <div id="stat-urges" class="font-display text-base font-bold text-emerald-400 mt-0.5">0x</div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <div class="text-[10px] font-semibold text-zinc-400">Waktu Hemat</div>
+                    <div id="stat-saved" class="font-display text-base font-bold text-sky-400 mt-0.5">0 Mnt</div>
                 </div>
             </div>
 
-            <div class="glass-panel rounded-2xl p-3 flex items-center gap-3 border border-emerald-500/20 bg-emerald-950/15">
-                <div class="w-8 h-8 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
+            <div class="glass-card rounded-3xl p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">Peta 90 Hari</span>
+                    <span id="pct-90-label" class="text-xs font-bold text-emerald-400">0%</span>
                 </div>
-                <p class="text-[11px] text-slate-300 leading-snug">
-                    <strong class="text-emerald-400">Proteksi Arsip Aktif:</strong> Hasil kompilasi <em>Sukses</em> dikunci permanen agar selalu siap diunduh ulang.
-                </p>
+                <div id="grid-90" class="grid grid-cols-10 gap-1.5"></div>
             </div>
 
-            <div id="historyListContainer" class="space-y-3"></div>
+            <div class="space-y-2.5" id="milestone-cards"></div>
         </section>
 
-        <!-- ==================== TAB 3: MESIN BUILD ==================== -->
-        <section id="panel-settings" class="tab-panel space-y-4">
-            <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
+        <!-- ==================== TAB 3: HABITS (AUTO-RESET + ANTI-FARMING XP) ==================== -->
+        <section id="screen-habits" class="screen space-y-5 py-3">
+            <div class="flex items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-base font-bold text-white">Mesin Build &amp; Cloud Compiler</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Konfigurasi GitHub Actions untuk menghasilkan file biner <span class="text-indigo-300 font-mono">.apk</span> Android asli.</p>
+                    <h1 class="font-display text-2xl font-bold text-white">Kebiasaan Baru</h1>
+                    <p class="text-xs text-zinc-400 mt-0.5">Auto-reset tiap jam 00:00 • XP 1x per hari</p>
                 </div>
-
-                <div>
-                    <label for="buildModeSelect" class="block text-xs font-medium text-slate-300 mb-1.5">Mode Operasi Build</label>
-                    <select id="buildModeSelect" class="glass-input w-full rounded-xl px-3.5 py-3 text-xs font-medium text-white">
-                        <option value="github">GitHub Cloud Compiler (Menghasilkan File .APK Asli)</option>
-                        <option value="standalone">Mode Lokal Instan (Paket HTML Mandiri)</option>
-                    </select>
-                </div>
-
-                <div id="githubConfigFields" class="space-y-3 pt-2 border-t border-white/[0.08]">
-                    <div>
-                        <label for="ghOwnerInput" class="block text-xs font-medium text-slate-300 mb-1">GitHub Username</label>
-                        <input type="text" id="ghOwnerInput" placeholder="Contoh: maiy477" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs font-mono text-white">
-                    </div>
-                    <div>
-                        <label for="ghRepoInput" class="block text-xs font-medium text-slate-300 mb-1">Nama Repository Builder</label>
-                        <input type="text" id="ghRepoInput" placeholder="apk-forge-builder" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs font-mono text-white">
-                    </div>
-                    <div>
-                        <label for="ghTokenInput" class="block text-xs font-medium text-slate-300 mb-1">Personal Access Token (ghp_...)</label>
-                        <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs font-mono text-white">
-                        <p class="text-[11px] text-slate-400 mt-1">Tersimpan tertutup hanya di penyimpanan lokal perangkat Anda.</p>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-                    <button type="button" id="saveSettingsBtn" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/20 transition-all">
-                        Simpan Pengaturan
+                <div class="flex items-center gap-1.5">
+                    <button onclick="resetHabits()" class="glass-pill hover:bg-white/10 text-xs font-semibold text-zinc-300 px-3 py-2 rounded-full cursor-pointer">
+                        Reset
                     </button>
-                    <button type="button" id="downloadWorkflowBtn" class="py-3 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-200 text-xs font-medium transition-all">
-                        Unduh build-apk.yml
+                    <button onclick="openHabitModal()" class="bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-bold px-3.5 py-2 rounded-full cursor-pointer flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
                     </button>
                 </div>
             </div>
+
+            <div id="habit-list" class="space-y-2.5"></div>
+
+            <div class="pt-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                            <i data-lucide="shield" class="w-4 h-4 text-emerald-400"></i> Benteng Anti-Bocor
+                        </h2>
+                        <p class="text-[11px] text-zinc-400 mt-0.5">Kunci permanen pemutus akses pemicu di HP lu</p>
+                    </div>
+                    <span id="shield-strength-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/5 text-zinc-400">Pertahanan 0%</span>
+                </div>
+                <div id="shield-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: JOURNAL (CUSTOM VECTOR ICONS ONLY) ==================== -->
+        <section id="screen-journal" class="screen space-y-5 py-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h1 class="font-display text-2xl font-bold text-white">Jurnal</h1>
+                    <p class="text-xs text-zinc-400 mt-0.5">Catatan perjalanan & evaluasi diri</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-delete-all" onclick="openDeleteAllModal()" class="glass-pill hover:bg-rose-500/20 border-rose-500/30 text-rose-400 text-xs font-semibold px-3 py-2 rounded-full cursor-pointer flex items-center gap-1 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Semua
+                    </button>
+                    <button onclick="openCheckin()" class="bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-bold px-3.5 py-2 rounded-full cursor-pointer">
+                        + Tulis
+                    </button>
+                </div>
+            </div>
+
+            <div id="journal-feed" class="space-y-3"></div>
         </section>
 
     </main>
 
-    <!-- Dialog Konfirmasi Hapus Log Error -->
-    <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="glass-panel w-full max-w-sm rounded-3xl p-5 border border-rose-500/30 space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-sm font-bold text-white">Hapus Log Error?</h3>
-                    <p class="text-xs text-slate-400">Penghapusan log gagal dilakukan secara manual.</p>
+    <!-- FLOATING BOTTOM DOCK -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2.5rem)] max-w-md glass-card rounded-full p-1.5 shadow-2xl">
+        <div class="grid grid-cols-4 gap-1">
+            <button onclick="goTab('home')" data-tab="home" class="nav-btn active flex items-center justify-center gap-1.5 py-2.5 rounded-full bg-emerald-400 text-black font-bold text-xs transition cursor-pointer">
+                <i data-lucide="disc" class="w-4 h-4"></i>
+                <span>Fokus</span>
+            </button>
+            <button onclick="goTab('progress')" data-tab="progress" class="nav-btn flex items-center justify-center gap-1.5 py-2.5 rounded-full text-zinc-400 hover:text-white font-semibold text-xs transition cursor-pointer">
+                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                <span>Progres</span>
+            </button>
+            <button onclick="goTab('habits')" data-tab="habits" class="nav-btn flex items-center justify-center gap-1.5 py-2.5 rounded-full text-zinc-400 hover:text-white font-semibold text-xs transition cursor-pointer">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+                <span>Misi</span>
+            </button>
+            <button onclick="goTab('journal')" data-tab="journal" class="nav-btn flex items-center justify-center gap-1.5 py-2.5 rounded-full text-zinc-400 hover:text-white font-semibold text-xs transition cursor-pointer">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>Jurnal</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODAL: ALIGNED & LOCKED NEURAL OVERRIDE SOS ==================== -->
+    <div id="modal-sos" class="fixed inset-0 z-50 hidden bg-[#050507]/95 backdrop-blur-2xl flex flex-col justify-between p-5 overflow-y-auto overflow-x-hidden w-full max-w-[100vw]" style="touch-action: pan-y;">
+        <!-- Ambient Red Pulse (Clamped inside viewport) -->
+        <div class="fixed inset-x-0 top-0 h-64 bg-rose-500/15 blur-3xl pointer-events-none"></div>
+
+        <!-- TOP HEADER -->
+        <div class="relative z-10 max-w-md w-full mx-auto flex items-center justify-between pt-1 shrink-0">
+            <div class="pl-11 sm:pl-0 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-rose-400">Neural Override</span>
+            </div>
+            <button onclick="closeModal('modal-sos')" class="glass-pill p-2 rounded-full text-zinc-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- LOCKED CENTER STACK (NEVER SHIFTS HEIGHT ACROSS TABS) -->
+        <div class="relative z-10 max-w-md w-full mx-auto flex flex-col justify-center gap-4 py-2">
+            <!-- Mental Anchor Reminder (Fixed Height) -->
+            <div class="glass-card border-rose-500/25 rounded-2xl px-4 py-3 text-center flex flex-col justify-center min-h-[72px]">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Ingat Alasan Lu Berhenti</div>
+                <p id="sos-anchor-quote" class="text-xs font-medium text-zinc-200 italic leading-snug line-clamp-2 mt-1">
+                    "Masa depan gua terlalu berharga buat ditukar sama kesenangan sesaat."
+                </p>
+            </div>
+
+            <!-- Countdown & Wave Progress (Locked Position) -->
+            <div class="text-center space-y-1.5">
+                <div class="text-[11px] text-zinc-400">Gelombang dopamin akan turun dalam</div>
+                <div id="sos-timer" class="font-display text-5xl font-bold text-white tracking-tight leading-none">03:00</div>
+                <div class="max-w-[200px] mx-auto h-1.5 bg-white/10 rounded-full overflow-hidden pt-0">
+                    <div id="sos-wave-bar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all duration-1000" style="width: 100%"></div>
                 </div>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">Catatan error pembuatan <span id="deleteTargetName" class="font-semibold text-white"></span> akan dihapus dari daftar riwayat Anda.</p>
-            <div class="flex items-center gap-2.5 pt-1">
-                <button type="button" id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">Batal</button>
-                <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white">Ya, Hapus Log</button>
+
+            <!-- 3 Interactive Override Modes Switcher (Locked Position) -->
+            <div class="grid grid-cols-3 gap-1.5 glass-pill p-1 rounded-full w-full max-w-xs mx-auto">
+                <button onclick="switchSOS('breathe')" id="btn-sos-breathe" class="py-1.5 rounded-full text-xs font-bold bg-white text-black cursor-pointer">Napas 4-7-8</button>
+                <button onclick="switchSOS('pushup')" id="btn-sos-pushup" class="py-1.5 rounded-full text-xs font-semibold text-zinc-400 cursor-pointer">Push-Up</button>
+                <button onclick="switchSOS('tap')" id="btn-sos-tap" class="py-1.5 rounded-full text-xs font-semibold text-zinc-400 cursor-pointer">Refleks</button>
+            </div>
+
+            <!-- FIXED-HEIGHT STAGE CONTAINER (245px EXACT FOR ALL 3 TABS) -->
+            <div class="h-[245px] w-full flex flex-col justify-center">
+                <!-- PANE 1: 4-7-8 CLINICAL BREATHING -->
+                <div id="pane-breathe" class="h-full flex flex-col items-center justify-between py-2">
+                    <div class="relative w-40 h-40 flex items-center justify-center my-auto">
+                        <div class="absolute inset-0 rounded-full border border-emerald-400/20"></div>
+                        <div id="breath-orb" class="w-28 h-28 rounded-full bg-gradient-to-br from-emerald-400/30 to-teal-500/10 border-2 border-emerald-400/60 shadow-[0_0_35px_rgba(16,185,129,0.25)] flex flex-col items-center justify-center text-center px-2">
+                            <span id="breath-cue" class="font-display text-sm font-bold text-emerald-300">Tarik Napas</span>
+                            <span id="breath-sec" class="font-display text-xl font-bold text-white mt-0.5">4d</span>
+                        </div>
+                    </div>
+                    <p id="breath-sub" class="text-[11px] text-zinc-400 text-center max-w-[260px] leading-snug">
+                        Ritme 4-7-8 mengaktifkan saraf parasimpatis untuk meredam detak jantung & impuls otak.
+                    </p>
+                </div>
+
+                <!-- PANE 2: PUSH-UP CHALLENGE -->
+                <div id="pane-pushup" class="hidden h-full flex flex-col items-center justify-between py-2">
+                    <div class="relative w-40 h-40 flex items-center justify-center my-auto">
+                        <button onclick="addPushup()" class="w-36 h-36 rounded-full bg-gradient-to-br from-amber-500/20 to-orange-600/10 border-2 border-amber-400/60 shadow-[0_0_35px_rgba(245,158,11,0.25)] active:scale-90 flex flex-col items-center justify-center transition cursor-pointer">
+                            <span id="pushup-val" class="font-display text-5xl font-bold text-white">0</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300 mt-1">TAP TIAP REPETISI</span>
+                        </button>
+                    </div>
+                    <div class="w-full max-w-[240px] space-y-1">
+                        <div class="flex justify-between text-[11px] font-semibold">
+                            <span class="text-zinc-400">Target Bakar Energi</span>
+                            <span id="pushup-target-lbl" class="text-amber-400">0 / 15 Rep</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                            <div id="pushup-bar" class="h-full bg-amber-400 rounded-full transition-all duration-200" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANE 3: NEURAL REFLEX COMBO -->
+                <div id="pane-tap" class="hidden h-full flex flex-col items-center justify-between py-2">
+                    <div class="relative w-full h-44 glass-card border-emerald-500/20 rounded-3xl overflow-hidden my-auto">
+                        <div class="absolute top-3 left-4 right-4 flex items-center justify-between text-xs font-bold pointer-events-none">
+                            <span class="text-zinc-400">Skor: <span id="tap-score" class="text-emerald-400">0</span></span>
+                            <span id="tap-combo" class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-[10px]">Combo 1x</span>
+                        </div>
+                        <button id="tap-dot" onclick="hitDot()" style="top: 45%; left: 45%;" class="absolute w-11 h-11 rounded-full bg-gradient-to-br from-emerald-300 to-emerald-500 shadow-[0_0_24px_#34d399] active:scale-75 transition-all duration-100 cursor-pointer flex items-center justify-center">
+                            <span class="w-3 h-3 rounded-full bg-white"></span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-center text-zinc-400 leading-snug">Tap titik hijau secepat mungkin untuk mengalihkan fokus korteks visual lu.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM CTA -->
+        <div class="relative z-10 max-w-md w-full mx-auto pt-1 shrink-0">
+            <button onclick="defeatUrge()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-sm py-4 rounded-full shadow-[0_0_30px_rgba(16,185,129,0.35)] transition cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                <span>Dorongan Sudah Reda (+75 XP)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CHECK-IN (NO EMOJI — CUSTOM VECTOR ICONS) ==================== -->
+    <div id="modal-checkin" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto overflow-x-hidden">
+        <div class="max-w-sm w-full glass-card rounded-[32px] p-6 my-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 id="checkin-modal-title" class="font-display text-lg font-bold text-white">Lapor Hari Ini</h3>
+                    <p class="text-[11px] text-zinc-400">Evaluasi jujur bikin otak makin sadar</p>
+                </div>
+                <button onclick="closeModal('modal-checkin')" class="glass-pill p-1.5 rounded-full text-zinc-400 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="saveCheckin(event)" class="space-y-4">
+                <input type="hidden" id="edit-log-id" value="">
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">1. Kondisi Hari Ini</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="mood" value="Aman" class="peer sr-only" checked>
+                            <div class="py-2.5 px-2 rounded-2xl bg-white/5 border border-transparent peer-checked:border-emerald-400 peer-checked:bg-emerald-400/15 text-xs font-bold text-zinc-400 peer-checked:text-emerald-300 transition flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                                <span>Aman</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="mood" value="Tergoda" class="peer sr-only">
+                            <div class="py-2.5 px-2 rounded-2xl bg-white/5 border border-transparent peer-checked:border-amber-400 peer-checked:bg-amber-400/15 text-xs font-bold text-zinc-400 peer-checked:text-amber-300 transition flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                                <span>Tergoda</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="mood" value="Berat" class="peer sr-only">
+                            <div class="py-2.5 px-2 rounded-2xl bg-white/5 border border-transparent peer-checked:border-rose-400 peer-checked:bg-rose-400/15 text-xs font-bold text-zinc-400 peer-checked:text-rose-300 transition flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                                <span>Berat</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="glass-pill rounded-2xl p-3">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-semibold text-zinc-300">Tingkat Dorongan (Urge)</span>
+                        <span id="urge-level-label" class="font-display font-bold text-emerald-400">2 / 10 (Rendah)</span>
+                    </div>
+                    <input type="range" id="checkin-urge-level" min="1" max="10" value="2" oninput="updateUrgeLabel(this.value)" class="w-full accent-emerald-400 cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">2. Pemicu yang Muncul</label>
+                    <div class="flex flex-wrap gap-1.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="trigger" value="Terkendali" class="peer sr-only" checked>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-transparent peer-checked:border-emerald-400 peer-checked:bg-emerald-400/15 text-[11px] font-semibold text-zinc-400 peer-checked:text-emerald-300">
+                                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                                <span>Nggak Ada</span>
+                            </span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="trigger" value="Bosan" class="peer sr-only">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-transparent peer-checked:border-sky-400 peer-checked:bg-sky-400/15 text-[11px] font-semibold text-zinc-400 peer-checked:text-sky-300">
+                                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <span>Bosan</span>
+                            </span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="trigger" value="Sendirian" class="peer sr-only">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-transparent peer-checked:border-purple-400 peer-checked:bg-purple-400/15 text-[11px] font-semibold text-zinc-400 peer-checked:text-purple-300">
+                                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <span>Sendirian</span>
+                            </span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="trigger" value="Stres / Capek" class="peer sr-only">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-transparent peer-checked:border-amber-400 peer-checked:bg-amber-400/15 text-[11px] font-semibold text-zinc-400 peer-checked:text-amber-300">
+                                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                <span>Stres / Capek</span>
+                            </span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="trigger" value="Medsos / HP" class="peer sr-only">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-transparent peer-checked:border-rose-400 peer-checked:bg-rose-400/15 text-[11px] font-semibold text-zinc-400 peer-checked:text-rose-300">
+                                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" x2="12.01" y1="18" y2="18"/></svg>
+                                <span>Medsos / HP</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">3. Cerita & Kemenangan Kecil</label>
+                    <textarea id="checkin-text" rows="3" required placeholder="Apa yang lu rasain hari ini dan gimana cara lu ngatasinnya?" class="w-full rounded-2xl bg-white/5 border border-white/10 focus:border-emerald-400 focus:outline-none p-3.5 text-sm text-white"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">4. Fokus Besok (Opsional)</label>
+                    <input type="text" id="checkin-plan" placeholder="Contoh: Taruh HP di luar kamar jam 9 malam" class="w-full rounded-2xl bg-white/5 border border-white/10 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-xs text-white">
+                </div>
+
+                <button id="checkin-submit-btn" type="submit" class="w-full bg-emerald-400 hover:bg-emerald-300 text-black font-bold py-3.5 rounded-full transition cursor-pointer">Simpan (+50 XP)</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TAMBAH / EDIT KEBIASAAN BARU ==================== -->
+    <div id="modal-habit" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-5 overflow-x-hidden">
+        <div class="max-w-sm w-full glass-card rounded-[32px] p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="habit-modal-title" class="font-display text-lg font-bold text-white">Tambah Kebiasaan Baru</h3>
+                <button onclick="closeModal('modal-habit')" class="glass-pill p-1.5 rounded-full text-zinc-400 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="saveHabitForm(event)" class="space-y-4">
+                <input type="hidden" id="edit-habit-id" value="">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nama Kebiasaan / Aktivitas Pengganti</label>
+                    <input type="text" id="habit-name-input" required placeholder="Contoh: Lari pagi 20 menit / Baca buku" class="w-full rounded-2xl bg-white/5 border border-white/10 focus:border-emerald-400 focus:outline-none p-3.5 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Tingkat Kesulitan (Reward XP)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="habit_xp" value="25" class="peer sr-only" checked>
+                            <div class="py-2.5 text-center rounded-2xl bg-white/5 border border-transparent peer-checked:border-emerald-400 peer-checked:bg-emerald-400/15 text-xs font-bold text-zinc-400 peer-checked:text-emerald-300">Ringan<br><span class="text-[10px]">+25 XP</span></div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="habit_xp" value="35" class="peer sr-only">
+                            <div class="py-2.5 text-center rounded-2xl bg-white/5 border border-transparent peer-checked:border-emerald-400 peer-checked:bg-emerald-400/15 text-xs font-bold text-zinc-400 peer-checked:text-emerald-300">Sedang<br><span class="text-[10px]">+35 XP</span></div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="habit_xp" value="50" class="peer sr-only">
+                            <div class="py-2.5 text-center rounded-2xl bg-white/5 border border-transparent peer-checked:border-emerald-400 peer-checked:bg-emerald-400/15 text-xs font-bold text-zinc-400 peer-checked:text-emerald-300">Berat<br><span class="text-[10px]">+50 XP</span></div>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-sm py-3.5 rounded-full transition cursor-pointer">Simpan Kebiasaan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PENGATURAN & EDIT WAKTU MULAI ==================== -->
+    <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-5 overflow-x-hidden">
+        <div class="max-w-sm w-full glass-card rounded-[32px] p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-white">Pengaturan Waktu</h3>
+                    <p class="text-[11px] text-zinc-400">Sesuaikan tanggal & jam mulai bebas PMO</p>
+                </div>
+                <button onclick="closeModal('modal-settings')" class="glass-pill p-1.5 rounded-full text-zinc-400 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <div class="space-y-3">
+                <label class="block text-xs font-semibold text-zinc-300">Tanggal & Jam Mulai Bersih</label>
+                <input type="datetime-local" id="input-start" class="w-full rounded-2xl bg-white/5 border border-white/10 focus:border-emerald-400 focus:outline-none p-3.5 text-sm text-white [color-scheme:dark]">
+                <button onclick="applyStartTime()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-sm py-3 rounded-full transition cursor-pointer">
+                    Simpan Waktu Mulai
+                </button>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 space-y-2.5">
+                <div class="text-xs font-semibold text-rose-400">Zona Reset</div>
+                <p class="text-[11px] text-zinc-400 leading-relaxed">Jika kepleset (relapse), reset timer tanpa menghapus XP dan level yang sudah lu kumpulkan.</p>
+                <button onclick="resetStreak()" class="w-full py-3 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold text-xs transition cursor-pointer">
+                    Reset Timer ke Hari 0
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Floating Bottom Navigation Bar -->
-    <div class="fixed bottom-4 inset-x-0 z-40 px-4 pointer-events-none">
-        <nav class="floating-dock max-w-sm mx-auto rounded-full p-1.5 pointer-events-auto">
-            <div class="grid grid-cols-3 gap-1">
-                <button type="button" id="nav-studio" class="nav-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 transition-all duration-200">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                        <polyline points="2 17 12 22 22 17"></polyline>
-                        <polyline points="2 12 12 17 22 12"></polyline>
-                    </svg>
-                    <span class="text-xs font-semibold">Studio</span>
-                </button>
+    <!-- ==================== MODAL: HAPUS 1 JURNAL ==================== -->
+    <div id="modal-delete-one" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-5 overflow-x-hidden">
+        <div class="max-w-xs w-full glass-card rounded-[28px] p-6 text-center space-y-4">
+            <div class="w-11 h-11 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h3 class="font-display text-base font-bold text-white">Hapus Catatan Ini?</h3>
+                <p class="text-xs text-zinc-400 mt-1">Catatan jurnal yang dihapus tidak bisa dikembalikan lagi.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="closeModal('modal-delete-one')" class="py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-xs font-semibold text-zinc-300 cursor-pointer">Batal</button>
+                <button onclick="confirmDeleteOne()" class="py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold cursor-pointer">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
 
-                <button type="button" id="nav-history" class="nav-btn relative flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-slate-400 hover:text-white transition-all duration-200">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    <span class="text-xs font-medium">Riwayat</span>
-                    <span id="historyBadgeCount" class="hidden min-w-[16px] h-[16px] px-1 rounded-full bg-indigo-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
-                </button>
+    <!-- ==================== MODAL: HAPUS SEMUA JURNAL (2 LANGKAH) ==================== -->
+    <div id="modal-delete-all" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-5 overflow-x-hidden">
+        <div class="max-w-sm w-full glass-card rounded-[32px] p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <span id="del-all-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400">Langkah 1 dari 2</span>
+                <button onclick="closeModal('modal-delete-all')" class="text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
 
-                <button type="button" id="nav-settings" class="nav-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-slate-400 hover:text-white transition-all duration-200">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                    <span class="text-xs font-medium">Mesin</span>
+            <div id="del-all-step-1" class="space-y-4">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-white">Hapus Semua Jurnal?</h3>
+                    <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                        Tindakan ini akan menghapus seluruh <span id="del-all-count" class="text-white font-bold">0</span> catatan jurnal lu secara permanen.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="closeModal('modal-delete-all')" class="py-3 rounded-full bg-white/5 hover:bg-white/10 text-xs font-semibold text-zinc-300 cursor-pointer">Batal</button>
+                    <button onclick="goDeleteStep2()" class="py-3 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 text-xs font-bold cursor-pointer">Lanjut Verifikasi</button>
+                </div>
+            </div>
+
+            <div id="del-all-step-2" class="hidden space-y-4">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-rose-400">Verifikasi Terakhir</h3>
+                    <p class="text-xs text-zinc-300 mt-1 leading-relaxed">
+                        Ketik kata <span class="font-mono font-bold text-white bg-white/10 px-1.5 py-0.5 rounded">HAPUS</span> di bawah ini untuk mengonfirmasi penghapusan permanen.
+                    </p>
+                </div>
+                <input type="text" id="del-all-confirm-input" oninput="checkDeleteAllInput()" placeholder="Ketik HAPUS" class="w-full rounded-2xl bg-white/5 border border-rose-500/30 focus:border-rose-400 focus:outline-none p-3 text-center font-mono text-sm font-bold text-white uppercase tracking-widest">
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="closeModal('modal-delete-all')" class="py-3 rounded-full bg-white/5 hover:bg-white/10 text-xs font-semibold text-zinc-300 cursor-pointer">Batal</button>
+                    <button id="btn-final-delete-all" onclick="executeDeleteAll()" disabled class="py-3 rounded-full bg-rose-500 disabled:opacity-30 disabled:cursor-not-allowed text-white text-xs font-bold transition cursor-pointer">Hapus Permanen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: JURNAL BIOLOGIS MILESTONE ==================== -->
+    <div id="modal-bio" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-5 overflow-y-auto overflow-x-hidden">
+        <div class="max-w-sm w-full glass-card rounded-[32px] p-6 space-y-4 my-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span id="bio-badge" class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-400/15 text-emerald-300 mb-2">
+                        Hari ke-1 • Terkunci
+                    </span>
+                    <h3 id="bio-title" class="font-display text-xl font-bold text-white">Fase Biologis</h3>
+                </div>
+                <button onclick="closeModal('modal-bio')" class="glass-pill p-1.5 rounded-full text-zinc-400 hover:text-white cursor-pointer shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-        </nav>
+
+            <div class="space-y-3 text-xs leading-relaxed">
+                <div class="bg-white/[0.03] border border-white/5 rounded-2xl p-3.5 space-y-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                        <i data-lucide="brain" class="w-3.5 h-3.5"></i> Mekanisme Neurobiologis
+                    </div>
+                    <p id="bio-mechanism" class="text-zinc-200"></p>
+                </div>
+
+                <div class="bg-white/[0.03] border border-white/5 rounded-2xl p-3.5 space-y-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                        <i data-lucide="activity" class="w-3.5 h-3.5"></i> Respon Tubuh & Gejala Wajar
+                    </div>
+                    <p id="bio-symptoms" class="text-zinc-300"></p>
+                </div>
+
+                <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3.5 space-y-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Protokol Pendukung Fase Ini
+                    </div>
+                    <p id="bio-action" class="text-emerald-100"></p>
+                </div>
+            </div>
+
+            <div class="text-[10px] text-zinc-500 leading-normal border-t border-white/5 pt-3">
+                Catatan: Berdasarkan prinsip neuroplastisitas, regulasi reseptor dopamin (D2), dan pemulihan jalur reward mesolimbik. Durasi adaptasi tiap individu dapat bervariasi tergantung intensitas kebiasaan sebelumnya.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PANDUAN BENTENG ANTI-BOCOR ==================== -->
+    <div id="modal-shield-info" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-5 overflow-x-hidden">
+        <div class="max-w-sm w-full glass-card rounded-[32px] p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Cara Kerja Benteng</span>
+                    <h3 id="shield-info-title" class="font-display text-lg font-bold text-white mt-0.5">Judul Benteng</h3>
+                </div>
+                <button onclick="closeModal('modal-shield-info')" class="glass-pill p-1.5 rounded-full text-zinc-400 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p id="shield-info-why" class="text-xs text-zinc-300 leading-relaxed"></p>
+            <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5 space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Langkah Eksekusi Nyata:</div>
+                <p id="shield-info-steps" class="text-xs text-zinc-200 leading-relaxed"></p>
+            </div>
+            <button id="shield-info-toggle-btn" class="w-full bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs py-3.5 rounded-full transition cursor-pointer">
+                Tandai Sudah Dipasang (+20 XP)
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: MOTIVATION ==================== -->
+    <div id="modal-motivation" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-5 overflow-x-hidden">
+        <div class="max-w-sm w-full glass-card rounded-[32px] p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-white">Alasan Utama Lu</h3>
+                <button onclick="closeModal('modal-motivation')" class="text-zinc-400 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <textarea id="input-quote" rows="3" class="w-full rounded-2xl bg-white/5 border border-white/10 p-3.5 text-sm text-white"></textarea>
+            <button onclick="saveQuote()" class="w-full bg-emerald-400 text-black font-bold text-sm py-3 rounded-full cursor-pointer">Simpan</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden glass-card border-emerald-400/40 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl">
+        Tersimpan!
     </div>
 
     <script>
-        (function () {
-            "use strict";
+        lucide.createIcons();
 
-            var STORAGE_HISTORY_KEY = "apk_forge_history_v3";
-            var STORAGE_SETTINGS_KEY = "apk_forge_settings_v3";
-            var memoryStore = {};
+        const KEY = 'rewire_15_zenith_v4';
+        const GOALS = [1, 3, 7, 14, 30, 60, 90];
+        const BRAIN_STAGES = [
+            {
+                day: 1,
+                icon: "zap",
+                rankTitle: "Pemutus Rantai",
+                title: "Memutus Stimulasi Supernormal",
+                desc: "Hari pertama menghentikan lonjakan dopamin buatan.",
+                mechanism: "Stimulasi visual intens dari pornografi memicu pelepasan dopamin jauh di atas aktivitas alami (stimulasi supernormal). Pada 24 jam pertama berhenti, otak mulai menghentikan siklus lonjakan ekstrem tersebut dan mulai menormalkan kadar dopamin basal.",
+                symptoms: "Muncul rasa gelisah ringan, kebiasaan refleks membuka browser/medsos, atau dorongan (craving) saat jam-jam biasa melakukan PMO.",
+                action: "Putus akses cepat (aktifkan DNS pemblokir) dan isi waktu luang dengan aktivitas fisik ringan agar otak tidak mencari pelarian instan."
+            },
+            {
+                day: 3,
+                icon: "shield",
+                rankTitle: "Penahan Badai",
+                title: "Puncak Gejala Putus Kebiasaan",
+                desc: "Dorongan memuncak lalu mulai mereda secara bertahap.",
+                mechanism: "Dalam 48–72 jam tanpa stimulasi tinggi, sistem reward mesolimbik (jalur VTA ke Nucleus Accumbens) mengalami defisit dopamin sementara karena reseptor D2 sebelumnya mengalami desensitisasi (penurunan kepekaan).",
+                symptoms: "Fase paling menantang: mudah bosan, sulit konsentrasi, mood naik-turun, dan muncul pemikiran rasionalisasi ('sekali aja nggak apa-apa').",
+                action: "Gunakan aturan tunda 10 menit atau Mode SOS setiap kali dorongan muncul. Puncak gelombang dorongan biologis biasanya mereda dalam 10–15 menit jika tidak diberi makan."
+            },
+            {
+                day: 7,
+                icon: "flame",
+                rankTitle: "Pejuang 7 Hari",
+                title: "Stabilisasi Energi & Ritme Tidur",
+                desc: "Kualitas istirahat membaik & fluktuasi hormon lebih stabil.",
+                mechanism: "Setelah 7 hari tanpa stimulasi larut malam dan lonjakan prolaktin pasca-orgasme yang berulang, ritme sirkadian dan produksi melatonin mulai kembali selaras. Kortisol (hormon stres akibat rasa bersalah) berangsur turun.",
+                symptoms: "Tidur terasa lebih nyenyak, energi pagi hari lebih stabil, namun sesekali bisa muncul 'flatline' ringan (merasa datar atau kurang bersemangat).",
+                action: "Pertahankan jam tidur yang teratur dan jauhkan layar HP minimal 45 menit sebelum tidur untuk menjaga kualitas pemulihan saraf."
+            },
+            {
+                day: 14,
+                icon: "brain",
+                rankTitle: "Otak Jernih",
+                title: "Pemulihan Prefrontal Cortex",
+                desc: "Kabut otak berkurang, kontrol impuls makin kuat.",
+                mechanism: "Prefrontal cortex—bagian otak yang mengatur pengambilan keputusan, fokus, dan kontrol diri—mulai mendapatkan kembali keseimbangan sinyalnya setelah tidak lagi dibanjiri impuls dari sistem limbik.",
+                symptoms: "Kabut otak (brain fog) mulai berkurang, kemampuan membaca atau belajar lebih lama membaik, dan impuls mendadak lebih mudah dikenali sebelum dieksekusi.",
+                action: "Latih fokus secara bertahap lewat membaca, olahraga teratur, atau mempelajari keterampilan baru agar jalur saraf baru (sinaptogenesis) makin kokoh."
+            },
+            {
+                day: 30,
+                icon: "crown",
+                rankTitle: "Pengendali Dopamin",
+                title: "Upregulation Reseptor Dopamin",
+                desc: "Sensitivitas dopamin alami mulai pulih.",
+                mechanism: "Melalui proses neuroplastisitas, otak mulai melakukan upregulation (meningkatkan kembali kepadatan dan sensitivitas reseptor dopamin D2) sehingga ambang batas kepuasan otak kembali ke level normal manusia.",
+                symptoms: "Aktivitas sederhana di dunia nyata—seperti mengobrol, berolahraga, mendengarkan musik, atau menyelesaikan target—kembali terasa menyenangkan dan bermakna.",
+                action: "Waspadai rasa terlalu percaya diri (overconfidence). Tetap pertahankan Benteng Anti-Bocor karena jalur memori kebiasaan lama masih ada meski melemah."
+            },
+            {
+                day: 90,
+                icon: "trophy",
+                rankTitle: "Master 90 Hari",
+                title: "Konsolidasi Jalur Saraf Baru",
+                desc: "Pola kendali diri terbentuk sebagai kebiasaan otomatis.",
+                mechanism: "Dalam rentang sekitar 90 hari, mielinisasi (penguatan selubung saraf) pada jalur kebiasaan sehat membuat respon kontrol diri bekerja jauh lebih cepat dan otomatis dibanding jalur impuls lama (pruning sinaptik).",
+                symptoms: "Dorongan ekstrem jarang muncul; kalaupun ada pemicu lewat di medsos, otak mampu mengabaikannya tanpa pergulatan batin yang berat.",
+                action: "Jadikan gaya hidup bersih ini sebagai standar permanen. Fokuskan energi dan kejernihan mental untuk membangun prestasi dan masa depan."
+            }
+        ];
 
-            function safeGetItem(key) {
-                try {
-                    var val = window.localStorage.getItem(key);
-                    if (val !== null) {
-                        memoryStore[key] = val;
-                        return val;
+        const MOTIVATIONS = [
+            { tag: "Mindset Juara", text: "Kesepian sementara jauh lebih baik daripada penyesalan yang berulang-ulang." },
+            { tag: "Potensi Otak", text: "Setiap hari lu menahan diri, jalur saraf otak lu makin kuat membentuk versi terbaik diri lu." },
+            { tag: "Kendali Diri", text: "Dorongan (urge) itu cuma sinyal palsu otak. Tahan 5 menit, gelombangnya pasti turun." },
+            { tag: "Masa Depan", text: "Lu nggak cuma berhenti dari kebiasaan buruk—lu lagi ngebangun karakter diri yang tangguh." },
+            { tag: "Fokus Nyata", text: "Jangan tukar energi, fokus, dan percaya diri lu demi kesenangan 5 detik." },
+            { tag: "Disiplin", text: "Menang hari ini aja. Besok kita menangin lagi bareng-bareng." }
+        ];
+
+        let quoteIndex = 0;
+        let quoteCountdown = 8;
+        let pendingDeleteId = null;
+
+        function getTodayStr() {
+            const d = new Date();
+            const yr = d.getFullYear();
+            const mo = String(d.getMonth() + 1).padStart(2, '0');
+            const da = String(d.getDate()).padStart(2, '0');
+            return `${yr}-${mo}-${da}`;
+        }
+
+        let data = {
+            startTime: Date.now(),
+            bestSec: 0,
+            xp: 50,
+            urgesWon: 0,
+            lastHabitDate: getTodayStr(),
+            lastPledgeDate: null,
+            quote: "Masa depan gua terlalu berharga buat ditukar sama kesenangan sesaat. Gua pegang kendali penuh atas diri gua.",
+            habits: [
+                { id: 'h1', text: "Olahraga / Push-up 15 menit", xp: 30, done: false, lastClaimedDate: null },
+                { id: 'h2', text: "Jauhkan HP dari kasur saat tidur", xp: 40, done: false, lastClaimedDate: null },
+                { id: 'h3', text: "Keluar kamar & ngobrol langsung", xp: 25, done: false, lastClaimedDate: null },
+                { id: 'h4', text: "Belajar / ngulik skill baru 30 menit", xp: 35, done: false, lastClaimedDate: null }
+            ],
+            shields: [
+                {
+                    id: 's1',
+                    text: "Aktifkan DNS Pemblokir (NextDNS / AdGuard)",
+                    on: false,
+                    why: "Mengandalkan niat saja rawan jebol saat lelah. DNS pemblokir memutus akses situs pemicu langsung dari tingkat jaringan HP sebelum sempat terbuka.",
+                    steps: "Buka Pengaturan HP → Koneksi / Jaringan → DNS Pribadi (Private DNS) → pilih Nama Host Penyedia DNS, lalu ketik: family.adguard-dns.com dan simpan."
+                },
+                {
+                    id: 's2',
+                    text: "Bersihkan algoritma medsos dari pemicu",
+                    on: false,
+                    why: "Konten sugestif di TikTok, IG, atau X adalah pemicu paling licik karena muncul tanpa dicari dan langsung memicu lonjakan dopamin awal.",
+                    steps: "Setiap muncul konten pemicu, tahan layar → tekan 'Tidak Tertarik' (Not Interested), dan unfollow akun yang sering memancing dorongan."
+                },
+                {
+                    id: 's3',
+                    text: "Taruh HP di luar kamar lewat jam 9 malam",
+                    on: false,
+                    why: "Lebih dari 70% kekambuhan (relapse) terjadi saat sendirian di kasur malam hari dalam kondisi mengantuk atau bosan.",
+                    steps: "Charge HP di ruang tengah atau meja luar kamar sebelum tidur. Gunakan jam weker biasa jika butuh alarm pagi."
+                }
+            ],
+            logs: [
+                { id: 1, day: 1, date: "Hari Ini", mood: "Aman", text: "Hari ke-1 dimulai! Berhenti total dari kebiasaan lama." }
+            ]
+        };
+
+        function checkDailyHabitReset() {
+            const today = getTodayStr();
+            if (data.lastHabitDate !== today) {
+                data.habits.forEach(h => {
+                    h.done = false;
+                });
+                data.lastHabitDate = today;
+                save();
+                renderHabits();
+            }
+        }
+
+        function load() {
+            try {
+                const raw = localStorage.getItem(KEY);
+                if (raw) {
+                    data = { ...data, ...JSON.parse(raw) };
+                    if (data.quote && data.quote.includes("Umur 15 tahun")) {
+                        data.quote = "Masa depan gua terlalu berharga buat ditukar sama kesenangan sesaat. Gua pegang kendali penuh atas diri gua.";
                     }
-                } catch (e) {}
-                return memoryStore[key] || null;
-            }
-
-            function safeSetItem(key, val) {
-                memoryStore[key] = val;
-                try {
-                    window.localStorage.setItem(key, val);
-                } catch (e) {
-                    if (key === STORAGE_HISTORY_KEY) {
-                        try {
-                            var parsed = JSON.parse(val);
-                            for (var i = 1; i < parsed.length; i++) {
-                                if (parsed[i].bundledHtml) {
-                                    parsed[i].bundledHtml = "";
-                                }
-                            }
-                            var slimmed = JSON.stringify(parsed);
-                            memoryStore[key] = slimmed;
-                            window.localStorage.setItem(key, slimmed);
-                        } catch (innerErr) {
-                            try {
-                                var ultraSlim = JSON.parse(val).map(function (item) {
-                                    var copy = Object.assign({}, item);
-                                    copy.bundledHtml = "";
-                                    return copy;
-                                });
-                                var ultraStr = JSON.stringify(ultraSlim);
-                                memoryStore[key] = ultraStr;
-                                window.localStorage.setItem(key, ultraStr);
-                            } catch (finalErr) {}
-                        }
-                    }
-                }
-            }
-
-            var currentSourceType = "link";
-            var processedIconDataUrl = "";
-            var uploadedFileContent = "";
-            var uploadedFileName = "";
-            var currentHistoryFilter = "all";
-            var pendingDeleteId = null;
-            var isBuilding = false;
-
-            function byId(id) {
-                return document.getElementById(id);
-            }
-
-            function showToast(message, type) {
-                var container = byId("toastContainer");
-                if (!container) return;
-                var toast = document.createElement("div");
-                var borderClass = type === "error" ? "border-rose-500/50 text-rose-200" : (type === "success" ? "border-emerald-500/50 text-emerald-200" : "border-indigo-500/50 text-slate-200");
-                toast.className = "glass-panel rounded-2xl px-4 py-3 text-xs font-medium shadow-2xl border " + borderClass + " transition-all duration-300";
-                toast.textContent = message;
-                container.appendChild(toast);
-                setTimeout(function () {
-                    toast.style.opacity = "0";
-                    setTimeout(function () {
-                        if (toast.parentNode) toast.parentNode.removeChild(toast);
-                    }, 300);
-                }, 4000);
-            }
-
-            function switchTab(tabName) {
-                var panels = document.querySelectorAll(".tab-panel");
-                for (var i = 0; i < panels.length; i++) {
-                    panels[i].classList.remove("active");
-                }
-                var targetPanel = byId("panel-" + tabName);
-                if (targetPanel) targetPanel.classList.add("active");
-
-                var navButtons = document.querySelectorAll(".nav-btn");
-                for (var j = 0; j < navButtons.length; j++) {
-                    navButtons[j].classList.remove("bg-indigo-600", "text-white", "shadow-lg", "shadow-indigo-600/30");
-                    navButtons[j].classList.add("text-slate-400");
-                    var labelSpan = navButtons[j].querySelector("span");
-                    if (labelSpan) {
-                        labelSpan.classList.remove("font-semibold");
-                        labelSpan.classList.add("font-medium");
-                    }
-                }
-                var activeNav = byId("nav-" + tabName);
-                if (activeNav) {
-                    activeNav.classList.remove("text-slate-400");
-                    activeNav.classList.add("bg-indigo-600", "text-white", "shadow-lg", "shadow-indigo-600/30");
-                    var activeLabel = activeNav.querySelector("span");
-                    if (activeLabel) {
-                        activeLabel.classList.remove("font-medium");
-                        activeLabel.classList.add("font-semibold");
-                    }
-                }
-
-                if (tabName === "history") {
-                    renderHistoryList();
-                }
-            }
-
-            function setSourceType(type) {
-                currentSourceType = type;
-                var types = ["link", "html", "file"];
-                for (var i = 0; i < types.length; i++) {
-                    var t = types[i];
-                    var btn = byId("srcBtn-" + t);
-                    var area = byId("inputArea-" + t);
-                    if (btn) {
-                        if (t === type) {
-                            btn.className = "src-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-md transition-all";
-                        } else {
-                            btn.className = "src-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all";
-                        }
-                    }
-                    if (area) {
-                        if (t === type) {
-                            area.classList.remove("hidden");
-                        } else {
-                            area.classList.add("hidden");
-                        }
-                    }
-                }
-                updateLivePreview();
-            }
-
-            function updateLivePreview() {
-                var rawName = byId("appNameInput").value.trim();
-                var appName = rawName || "Aplikasi Baru";
-                var version = byId("appVersionInput").value.trim() || "1.0.0";
-
-                byId("previewAppName").textContent = appName;
-                byId("previewVersionBadge").textContent = "v" + version;
-
-                var cleanPkg = appName.toLowerCase().replace(/[^a-z0-9]/g, "") || "aplikasibaru";
-                var pkgId = "com.apkforge." + cleanPkg;
-                byId("packageIdInput").value = pkgId;
-                byId("previewPackageText").textContent = pkgId;
-
-                var summaryMap = {
-                    link: "Link Web (HTTPS)",
-                    html: "Kode HTML Langsung",
-                    file: uploadedFileName ? "File: " + uploadedFileName : "File Proyek (.html)"
-                };
-                byId("previewSourceSummary").textContent = summaryMap[currentSourceType];
-            }
-
-            function handleIconUpload(event) {
-                var file = event.target.files && event.target.files[0];
-                if (!file) return;
-                if (!file.type.startsWith("image/")) {
-                    showToast("Format ikon harus berupa gambar (PNG/JPG).", "error");
-                    return;
-                }
-
-                var reader = new FileReader();
-                reader.onload = function (e) {
-                    var img = new Image();
-                    img.onload = function () {
-                        var canvas = document.createElement("canvas");
-                        canvas.width = 512;
-                        canvas.height = 512;
-                        var ctx = canvas.getContext("2d");
-                        var minSide = Math.min(img.width, img.height);
-                        var sx = (img.width - minSide) / 2;
-                        var sy = (img.height - minSide) / 2;
-                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 512, 512);
-
-                        processedIconDataUrl = canvas.toDataURL("image/png");
-
-                        var prevImg = byId("previewIconImg");
-                        prevImg.src = processedIconDataUrl;
-                        prevImg.classList.remove("hidden");
-                        byId("defaultLauncherSvg").classList.add("hidden");
-
-                        var formImg = byId("formIconPreview");
-                        formImg.src = processedIconDataUrl;
-                        formImg.classList.remove("hidden");
-                        byId("formIconPlaceholder").classList.add("hidden");
-
-                        var statusTxt = byId("iconStatusText");
-                        statusTxt.textContent = "Tervalidasi: 512x512 PNG siap kompilasi";
-                        statusTxt.className = "text-[11px] text-emerald-400 font-medium pt-0.5";
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
-
-            function handleProjectFileUpload(event) {
-                var file = event.target.files && event.target.files[0];
-                if (!file) return;
-                if (file.size > 15 * 1024 * 1024) {
-                    showToast("Ukuran file maksimal 15 MB.", "error");
-                    return;
-                }
-                uploadedFileName = file.name;
-                var reader = new FileReader();
-                reader.onload = function (e) {
-                    uploadedFileContent = e.target.result;
-                    byId("uploadedFileLabel").textContent = "Terpilih: " + file.name;
-                    updateLivePreview();
-                    showToast("File proyek berhasil dimuat.", "success");
-                };
-                reader.readAsText(file);
-            }
-
-            function insertSampleHtml() {
-                var sample = [
-                    "<!DOCTYPE html>",
-                    "<html lang=\"id\">",
-                    "<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Aplikasi Saya</title>",
-                    "<style>body{margin:0;font-family:sans-serif;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center}button{padding:12px 24px;border-radius:12px;border:none;background:#6366F1;color:#fff;font-weight:bold;font-size:16px}</style>",
-                    "</head>",
-                    "<body><div><h1>Halo dari Aplikasi Android!</h1><p>Dibungkus 100% dengan APK Forge Studio.</p><button onclick=\"this.textContent='Berhasil Aktif!'\">Uji Tombol</button></div></body>",
-                    "</html>"
-                ].join("\n");
-                byId("sourceHtmlInput").value = sample;
-                showToast("Contoh kode HTML berhasil dimasukkan.", "info");
-            }
-
-            function appendTerminalLog(text, colorClass) {
-                var logBox = byId("buildTerminalLog");
-                var line = document.createElement("div");
-                line.className = colorClass || "text-slate-300";
-                line.textContent = "> " + text;
-                logBox.appendChild(line);
-                logBox.scrollTop = logBox.scrollHeight;
-            }
-
-            function setBuildProgress(percent, phaseTitle) {
-                byId("buildProgressBar").style.width = percent + "%";
-                byId("buildPercentText").textContent = percent + "%";
-                if (phaseTitle) {
-                    byId("buildPhaseTitle").textContent = phaseTitle;
-                }
-            }
-
-            function resetBuildButton() {
-                var btn = byId("buildSubmitBtn");
-                btn.disabled = false;
-                btn.classList.remove("opacity-60", "cursor-not-allowed");
-            }
-
-            function getHistoryRecords() {
-                try {
-                    var raw = safeGetItem(STORAGE_HISTORY_KEY);
-                    return raw ? JSON.parse(raw) : [];
-                } catch (e) {
-                    return [];
-                }
-            }
-
-            function saveHistoryRecords(records) {
-                safeSetItem(STORAGE_HISTORY_KEY, JSON.stringify(records));
-                updateHistoryBadge();
-            }
-
-            function updateHistoryBadge() {
-                var records = getHistoryRecords();
-                var badge = byId("historyBadgeCount");
-                if (records.length > 0) {
-                    badge.textContent = records.length;
-                    badge.classList.remove("hidden");
+                    const today = getTodayStr();
+                    data.habits = data.habits.map(h => ({
+                        ...h,
+                        lastClaimedDate: h.lastClaimedDate !== undefined ? h.lastClaimedDate : (h.done ? today : null)
+                    }));
+                    save();
                 } else {
-                    badge.classList.add("hidden");
+                    save();
                 }
+            } catch (e) {}
+            checkDailyHabitReset();
+        }
+
+        function save() {
+            try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+        }
+
+        function goTab(tab) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${tab}`).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                const isAct = b.dataset.tab === tab;
+                b.className = isAct
+                    ? "nav-btn active flex items-center justify-center gap-1.5 py-2.5 rounded-full bg-emerald-400 text-black font-bold text-xs transition cursor-pointer"
+                    : "nav-btn flex items-center justify-center gap-1.5 py-2.5 rounded-full text-zinc-400 hover:text-white font-semibold text-xs transition cursor-pointer";
+            });
+        }
+
+        function tick() {
+            checkDailyHabitReset();
+
+            const now = new Date();
+            const sec = Math.max(0, Math.floor((now.getTime() - data.startTime) / 1000));
+            if (sec > data.bestSec) {
+                data.bestSec = sec;
+                save();
             }
 
-            function recordFailedBuild(reason, appName, version) {
-                var records = getHistoryRecords();
-                records.unshift({
-                    id: "err_" + Date.now(),
-                    status: "ERROR",
-                    appName: appName || "Proyek Tanpa Nama",
-                    version: version || "1.0.0",
-                    packageId: byId("packageIdInput").value || "com.apkforge.app",
-                    sourceType: currentSourceType.toUpperCase(),
-                    iconDataUrl: processedIconDataUrl,
-                    errorReason: reason,
-                    createdAt: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
-                });
-                saveHistoryRecords(records);
-            }
-
-            function buildStandaloneHtmlBundle(meta) {
-                var bodyHtml = "";
-                if (meta.sourceType === "link") {
-                    var safeUrl = meta.sourceValue.replace(/"/g, "&quot;");
-                    bodyHtml = "<iframe src=\"" + safeUrl + "\" style=\"position:fixed;inset:0;width:100%;height:100%;border:none;margin:0;padding:0;\"></iframe>";
-                } else {
-                    bodyHtml = meta.sourceValue;
-                }
-
-                if (bodyHtml.indexOf("<html") !== -1) {
-                    return bodyHtml;
-                }
-
-                return [
-                    "<!DOCTYPE html>",
-                    "<html lang=\"id\">",
-                    "<head>",
-                    "<meta charset=\"UTF-8\">",
-                    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\">",
-                    "<title>" + meta.appName + "</title>",
-                    "<link rel=\"icon\" type=\"image/png\" href=\"" + meta.iconDataUrl + "\">",
-                    "</head>",
-                    "<body style=\"margin:0;padding:0;background:#070A12;\">",
-                    bodyHtml,
-                    "</body>",
-                    "</html>"
-                ].join("\n");
-            }
-
-            function triggerBlobDownload(blob, filename) {
-                var url = URL.createObjectURL(blob);
-                var a = document.createElement("a");
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(function () {
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                }, 500);
-            }
-
-            function utf8ToBase64(str) {
-                var bytes = new TextEncoder().encode(str);
-                var bin = "";
-                for (var i = 0; i < bytes.length; i++) {
-                    bin += String.fromCharCode(bytes[i]);
-                }
-                return btoa(bin);
-            }
-
-            async function fetchFailedStepDetail(owner, repo, runId, headers) {
-                try {
-                    var jobsRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/runs/" + runId + "/jobs", {
-                        headers: headers
-                    });
-                    if (!jobsRes.ok) return "";
-                    var jobsData = await jobsRes.json();
-                    var jobs = jobsData.jobs || [];
-                    for (var j = 0; j < jobs.length; j++) {
-                        var steps = jobs[j].steps || [];
-                        for (var s = 0; s < steps.length; s++) {
-                            if (steps[s].conclusion === "failure") {
-                                return "Gagal pada tahap: '" + steps[s].name + "'";
-                            }
-                        }
-                    }
-                } catch (e) {}
-                return "";
-            }
-
-            async function runGitHubCloudBuild(meta, settings) {
-                var owner = settings.ghOwner.trim();
-                var repo = settings.ghRepo.trim();
-                var token = settings.ghToken.trim();
-                var buildTag = "build_" + Date.now();
-                var stagingPath = ".apkforge-staging/" + buildTag + ".json";
-
-                var headers = {
-                    "Authorization": "Bearer " + token,
-                    "Accept": "application/vnd.github+json",
-                    "Content-Type": "application/json"
-                };
-
-                appendTerminalLog("Mengunggah paket sumber ke staging GitHub...", "text-indigo-300");
-                setBuildProgress(25, "Mengirim Sumber ke Cloud...");
-
-                var fullHtml = buildStandaloneHtmlBundle(meta);
-                var iconRawBase64 = meta.iconDataUrl.split(",")[1] || "";
-                var payloadJson = JSON.stringify({
-                    app_name: meta.appName,
-                    app_version: meta.version,
-                    package_id: meta.packageId,
-                    orientation: meta.orientation,
-                    html_base64: utf8ToBase64(fullHtml),
-                    icon_base64: iconRawBase64
-                });
-
-                var putRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/contents/" + stagingPath, {
-                    method: "PUT",
-                    headers: headers,
-                    body: JSON.stringify({
-                        message: "Staging APK build " + buildTag,
-                        content: utf8ToBase64(payloadJson)
-                    })
-                });
-
-                if (!putRes.ok) {
-                    var putErr = await putRes.json().catch(function () { return {}; });
-                    throw new Error(putErr.message || "Gagal mengunggah ke repository GitHub (" + putRes.status + "). Periksa Token & Nama Repo.");
-                }
-
-                // Beri jeda 2 detik agar GitHub selesai mengindeks commit staging di cabang main sebelum dispatch
-                await new Promise(function (r) { setTimeout(r, 2000); });
-
-                appendTerminalLog("Memicu mesin kompilasi Android Gradle di cloud...", "text-indigo-300");
-                setBuildProgress(40, "Memicu Workflow Gradle...");
-
-                var triggerTime = Date.now() - 5000;
-                var dispatchRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/workflows/build-apk.yml/dispatches", {
-                    method: "POST",
-                    headers: headers,
-                    body: JSON.stringify({
-                        ref: "main",
-                        inputs: { build_tag: buildTag }
-                    })
-                });
-
-                if (!dispatchRes.ok) {
-                    throw new Error("Workflow build-apk.yml tidak ditemukan atau cabang bukan 'main' (" + dispatchRes.status + ").");
-                }
-
-                appendTerminalLog("Menunggu server merakit & menandatangani .APK (sekitar 60-90 detik)...", "text-amber-300");
-                setBuildProgress(55, "Kompilasi Android Gradle Berjalan...");
-
-                var runId = null;
-                for (var attempt = 0; attempt < 45; attempt++) {
-                    await new Promise(function (r) { setTimeout(r, 4000); });
-                    var runsRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/runs?event=workflow_dispatch&per_page=5", {
-                        headers: headers
-                    });
-                    if (!runsRes.ok) continue;
-                    var runsData = await runsRes.json();
-                    var runs = runsData.workflow_runs || [];
-                    var matchedRun = null;
-                    for (var idx = 0; idx < runs.length; idx++) {
-                        var createdMs = new Date(runs[idx].created_at).getTime();
-                        if (createdMs >= triggerTime) {
-                            matchedRun = runs[idx];
-                            break;
-                        }
-                    }
-
-                    if (matchedRun) {
-                        runId = matchedRun.id;
-                        var progressVal = Math.min(90, 55 + Math.floor(attempt * 1.2));
-                        setBuildProgress(progressVal, "Status Server: " + matchedRun.status.toUpperCase());
-
-                        if (matchedRun.status === "completed") {
-                            if (matchedRun.conclusion === "success") {
-                                appendTerminalLog("Kompilasi Gradle berhasil 100%! Mengambil file .APK...", "text-emerald-400");
-                                setBuildProgress(95, "Mengunduh File .APK Asli...");
-                                break;
-                            } else {
-                                var stepDetail = await fetchFailedStepDetail(owner, repo, runId, headers);
-                                throw new Error((stepDetail ? stepDetail + " — " : "") + "Status GitHub: " + matchedRun.conclusion + " (Run #" + matchedRun.run_number + ").");
-                            }
-                        }
-                    }
-                }
-
-                if (!runId) {
-                    throw new Error("Waktu tunggu kompilasi habis (timeout). Cek tab Actions di repository GitHub Anda.");
-                }
-
-                var artRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/runs/" + runId + "/artifacts", {
-                    headers: headers
-                });
-                var artData = await artRes.json();
-                var artifacts = artData.artifacts || [];
-                if (artifacts.length === 0) {
-                    throw new Error("Artifact file .APK tidak ditemukan setelah kompilasi selesai.");
-                }
-
-                var zipRes = await fetch(artifacts[0].archive_download_url, {
-                    headers: { "Authorization": "Bearer " + token }
-                });
-                if (!zipRes.ok) {
-                    throw new Error("Gagal mengunduh file hasil kompilasi dari GitHub.");
-                }
-                var zipBlob = await zipRes.blob();
-                var safeSlug = meta.appName.toLowerCase().replace(/[^a-z0-9]/g, "-") || "aplikasi";
-                var outFilename = safeSlug + "-v" + meta.version + "-apk-bundle.zip";
-                triggerBlobDownload(zipBlob, outFilename);
-                return { filename: outFilename, isRealApkBundle: true };
-            }
-
-            async function initiateApkBuild() {
-                if (isBuilding) return;
-
-                var appName = byId("appNameInput").value.trim();
-                var appVersion = byId("appVersionInput").value.trim() || "1.0.0";
-                var packageId = byId("packageIdInput").value.trim() || "com.apkforge.app";
-                var orientation = byId("orientationSelect").value;
-                var consoleCard = byId("buildConsoleCard");
-                var logBox = byId("buildTerminalLog");
-
-                if (!appName) {
-                    showToast("Nama Aplikasi wajib diisi!", "error");
-                    recordFailedBuild("Nama aplikasi kosong saat memulai kompilasi.", "Tanpa Nama", appVersion);
-                    return;
-                }
-
-                if (!processedIconDataUrl) {
-                    showToast("Foto Ikon Aplikasi wajib dipilih!", "error");
-                    recordFailedBuild("Ikon aplikasi belum diunggah.", appName, appVersion);
-                    return;
-                }
-
-                var sourceValue = "";
-                if (currentSourceType === "link") {
-                    sourceValue = byId("sourceUrlInput").value.trim();
-                    if (!sourceValue || !/^https?:\/\//i.test(sourceValue)) {
-                        showToast("Masukkan alamat URL valid diawali https://", "error");
-                        recordFailedBuild("URL sumber tidak valid atau kosong.", appName, appVersion);
-                        return;
-                    }
-                } else if (currentSourceType === "html") {
-                    sourceValue = byId("sourceHtmlInput").value.trim();
-                    if (!sourceValue) {
-                        showToast("Kode HTML masih kosong!", "error");
-                        recordFailedBuild("Editor kode HTML kosong.", appName, appVersion);
-                        return;
-                    }
-                } else if (currentSourceType === "file") {
-                    sourceValue = uploadedFileContent;
-                    if (!sourceValue) {
-                        showToast("Pilih file HTML proyek terlebih dahulu!", "error");
-                        recordFailedBuild("Tidak ada file proyek yang diunggah.", appName, appVersion);
-                        return;
-                    }
-                }
-
-                isBuilding = true;
-                var btn = byId("buildSubmitBtn");
-                btn.disabled = true;
-                btn.classList.add("opacity-60", "cursor-not-allowed");
-
-                logBox.innerHTML = "";
-                consoleCard.classList.remove("hidden");
-                consoleCard.scrollIntoView({ behavior: "smooth", block: "center" });
-                setBuildProgress(10, "Memvalidasi Input & Keamanan...");
-                appendTerminalLog("Inisialisasi proyek: " + appName + " (v" + appVersion + ")");
-
-                var meta = {
-                    appName: appName,
-                    version: appVersion,
-                    packageId: packageId,
-                    orientation: orientation,
-                    sourceType: currentSourceType,
-                    sourceValue: sourceValue,
-                    iconDataUrl: processedIconDataUrl
-                };
-
-                var settings = loadSettingsObject();
-                var downloadFilename = "";
-                var htmlBundleContent = buildStandaloneHtmlBundle(meta);
-
-                try {
-                    if (settings.buildMode === "github") {
-                        if (!settings.ghOwner || !settings.ghRepo || !settings.ghToken) {
-                            throw new Error("Konfigurasi GitHub belum lengkap. Isi Username, Repo, dan Token di tab Mesin.");
-                        }
-                        var ghResult = await runGitHubCloudBuild(meta, settings);
-                        downloadFilename = ghResult.filename;
-                    } else {
-                        await new Promise(function (r) { setTimeout(r, 500); });
-                        setBuildProgress(55, "Mengemas Paket Mandiri...");
-                        appendTerminalLog("Menyuntikkan ikon 512x512 PNG & konfigurasi layar...", "text-indigo-300");
-                        await new Promise(function (r) { setTimeout(r, 500); });
-                        setBuildProgress(90, "Menyelesaikan Bundling...");
-                        var safeSlug = appName.toLowerCase().replace(/[^a-z0-9]/g, "-") || "app";
-                        downloadFilename = safeSlug + "-v" + appVersion + ".html";
-                        var blob = new Blob([htmlBundleContent], { type: "text/html;charset=utf-8" });
-                        triggerBlobDownload(blob, downloadFilename);
-                    }
-
-                    setBuildProgress(100, "Kompilasi Selesai!");
-                    appendTerminalLog("Paket berhasil dibuat & diunduh: " + downloadFilename, "text-emerald-400");
-
-                    var records = getHistoryRecords();
-                    records.unshift({
-                        id: "ok_" + Date.now(),
-                        status: "SUCCESS",
-                        appName: appName,
-                        version: appVersion,
-                        packageId: packageId,
-                        sourceType: currentSourceType.toUpperCase(),
-                        iconDataUrl: processedIconDataUrl,
-                        downloadFilename: downloadFilename,
-                        bundledHtml: settings.buildMode === "standalone" ? htmlBundleContent : "",
-                        createdAt: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
-                    });
-                    saveHistoryRecords(records);
-
-                    showToast("Berhasil! Paket APK sudah diunduh & dikunci di Riwayat.", "success");
-                    isBuilding = false;
-                    resetBuildButton();
-                    setTimeout(function () {
-                        consoleCard.classList.add("hidden");
-                        currentHistoryFilter = "all";
-                        syncFilterButtonsUI("all");
-                        switchTab("history");
-                    }, 1200);
-
-                } catch (err) {
-                    isBuilding = false;
-                    resetBuildButton();
-                    consoleCard.classList.add("hidden");
-                    var errorDetail = (err && err.message) ? err.message : String(err);
-                    recordFailedBuild(errorDetail, appName, appVersion);
-                    showToast("Gagal: " + errorDetail, "error");
-                    currentHistoryFilter = "all";
-                    syncFilterButtonsUI("all");
-                    switchTab("history");
-                }
-            }
-
-            function syncFilterButtonsUI(activeFilter) {
-                var filterTypes = ["all", "success", "error"];
-                for (var x = 0; x < filterTypes.length; x++) {
-                    var btn = byId("filterBtn-" + filterTypes[x]);
-                    if (!btn) continue;
-                    if (filterTypes[x] === activeFilter) {
-                        btn.className = "filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white";
-                    } else {
-                        btn.className = "filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white";
-                    }
-                }
-            }
-
-            function renderHistoryList() {
-                var container = byId("historyListContainer");
-                var records = getHistoryRecords();
-                var filtered = records.filter(function (item) {
-                    if (currentHistoryFilter === "success") return item.status === "SUCCESS";
-                    if (currentHistoryFilter === "error") return item.status === "ERROR";
-                    return true;
-                });
-
-                if (filtered.length === 0) {
-                    container.innerHTML = "<div class=\"glass-panel rounded-3xl p-8 text-center space-y-1.5\"><p class=\"text-sm font-medium text-slate-300\">Belum ada riwayat pada kategori ini</p><p class=\"text-xs text-slate-500\">Buat proyek baru di tab Studio untuk memulai.</p></div>";
-                    return;
-                }
-
-                container.innerHTML = "";
-                for (var i = 0; i < filtered.length; i++) {
-                    var item = filtered[i];
-                    var isSuccess = item.status === "SUCCESS";
-                    var card = document.createElement("div");
-                    card.className = "glass-panel rounded-3xl p-4 border-l-4 " + (isSuccess ? "border-l-emerald-500" : "border-l-rose-500") + " space-y-3";
-
-                    var iconHtml = item.iconDataUrl
-                        ? "<img src=\"" + item.iconDataUrl + "\" alt=\"Ikon\" class=\"w-full h-full object-cover\">"
-                        : "<svg class=\"w-6 h-6 text-slate-400\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"></rect></svg>";
-
-                    var headerHtml = [
-                        "<div class=\"flex items-start justify-between gap-3\">",
-                        "  <div class=\"flex items-center gap-3 min-w-0\">",
-                        "    <div class=\"w-12 h-12 rounded-2xl bg-slate-900 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center\">" + iconHtml + "</div>",
-                        "    <div class=\"min-w-0\">",
-                        "      <div class=\"flex items-center gap-2\">",
-                        "        <h3 class=\"text-sm font-bold text-white truncate\">" + escapeHtml(item.appName) + "</h3>",
-                        "        <span class=\"text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300\">v" + escapeHtml(item.version) + "</span>",
-                        "      </div>",
-                        "      <p class=\"text-[11px] font-mono text-slate-400 truncate mt-0.5\">" + escapeHtml(item.packageId) + "</p>",
-                        "      <p class=\"text-[10px] text-slate-500 mt-0.5\">" + escapeHtml(item.createdAt) + " &bull; " + escapeHtml(item.sourceType) + "</p>",
-                        "    </div>",
-                        "  </div>",
-                        isSuccess
-                            ? "<span class=\"inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0\"><svg class=\"w-3 h-3\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"></rect><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path></svg>Permanen</span>"
-                            : "<button type=\"button\" data-del-id=\"" + item.id + "\" data-del-name=\"" + escapeHtml(item.appName) + "\" class=\"del-error-btn p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 shrink-0\" title=\"Hapus Log Error\"><svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"3 6 5 6 21 6\"></polyline><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"></path></svg></button>",
-                        "</div>"
-                    ].join("");
-
-                    var footerHtml = "";
-                    if (isSuccess) {
-                        var hasLocalArchive = Boolean(item.bundledHtml);
-                        footerHtml = [
-                            "<div class=\"pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2\">",
-                            "  <span class=\"text-[11px] text-slate-400 truncate\">" + escapeHtml(item.downloadFilename || "Paket siap") + "</span>",
-                            hasLocalArchive
-                                ? "  <button type=\"button\" data-redownload-id=\"" + item.id + "\" class=\"redownload-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition-all\"><svg class=\"w-3.5 h-3.5\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><polyline points=\"7 10 12 15 17 10\"></polyline><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"></line></svg>Unduh Ulang</button>"
-                                : "  <span class=\"text-[11px] font-mono text-emerald-400 shrink-0\">Tersimpan di Folder Download</span>",
-                            "</div>"
-                        ].join("");
-                    } else {
-                        footerHtml = "<div class=\"p-2.5 rounded-2xl bg-rose-950/40 border border-rose-500/25 text-[11px] font-mono text-rose-300\">Penyebab: " + escapeHtml(item.errorReason || "Kesalahan tidak diketahui") + "</div>";
-                    }
-
-                    card.innerHTML = headerHtml + footerHtml;
-                    container.appendChild(card);
-                }
-
-                var delBtns = container.querySelectorAll(".del-error-btn");
-                for (var d = 0; d < delBtns.length; d++) {
-                    delBtns[d].addEventListener("click", function () {
-                        pendingDeleteId = this.getAttribute("data-del-id");
-                        byId("deleteTargetName").textContent = this.getAttribute("data-del-name");
-                        byId("deleteConfirmModal").classList.remove("hidden");
-                        byId("deleteConfirmModal").classList.add("flex");
-                    });
-                }
-
-                var redlBtns = container.querySelectorAll(".redownload-btn");
-                for (var r = 0; r < redlBtns.length; r++) {
-                    redlBtns[r].addEventListener("click", function () {
-                        var recId = this.getAttribute("data-redownload-id");
-                        var all = getHistoryRecords();
-                        for (var k = 0; k < all.length; k++) {
-                            if (all[k].id === recId && all[k].status === "SUCCESS") {
-                                var blob = new Blob([all[k].bundledHtml || ""], { type: "text/html;charset=utf-8" });
-                                triggerBlobDownload(blob, all[k].downloadFilename || (all[k].appName + ".html"));
-                                showToast("Mengunduh ulang arsip " + all[k].appName, "success");
-                                break;
-                            }
-                        }
-                    });
-                }
-            }
-
-            function escapeHtml(str) {
-                return String(str || "")
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;");
-            }
-
-            function loadSettingsObject() {
-                try {
-                    var raw = safeGetItem(STORAGE_SETTINGS_KEY);
-                    if (raw) return JSON.parse(raw);
-                } catch (e) {}
-                return {
-                    buildMode: "github",
-                    ghOwner: "",
-                    ghRepo: "apk-forge-builder",
-                    ghToken: ""
-                };
-            }
-
-            function applySettingsToForm() {
-                var s = loadSettingsObject();
-                byId("buildModeSelect").value = s.buildMode || "github";
-                byId("ghOwnerInput").value = s.ghOwner || "";
-                byId("ghRepoInput").value = s.ghRepo || "apk-forge-builder";
-                byId("ghTokenInput").value = s.ghToken || "";
-                updateHeaderEngineIndicator(s);
-            }
-
-            function updateHeaderEngineIndicator(s) {
-                var textEl = byId("engineStatusText");
-                var dotEl = byId("engineStatusDot");
-                if (s.buildMode === "github" && s.ghOwner && s.ghRepo && s.ghToken) {
-                    textEl.textContent = "Cloud GitHub Aktif";
-                    dotEl.className = "w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse";
-                } else if (s.buildMode === "github") {
-                    textEl.textContent = "Perlu Token GitHub";
-                    dotEl.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
-                } else {
-                    textEl.textContent = "Mode Instan Aktif";
-                    dotEl.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
-                }
-            }
-
-            function downloadWorkflowYaml() {
-                var yaml = [
-                    "name: Build Android APK",
-                    "on:",
-                    "  workflow_dispatch:",
-                    "    inputs:",
-                    "      build_tag:",
-                    "        description: 'Tag ID Staging Build'",
-                    "        required: true",
-                    "",
-                    "permissions:",
-                    "  contents: write",
-                    "",
-                    "jobs:",
-                    "  build-android-apk:",
-                    "    runs-on: ubuntu-latest",
-                    "    steps:",
-                    "      - name: Checkout Repository",
-                    "        uses: actions/checkout@v4",
-                    "",
-                    "      - name: Setup Node.js",
-                    "        uses: actions/setup-node@v4",
-                    "        with:",
-                    "          node-version: '20'",
-                    "",
-                    "      - name: Setup Java 17",
-                    "        uses: actions/setup-java@v4",
-                    "        with:",
-                    "          java-version: '17'",
-                    "          distribution: 'temurin'",
-                    "",
-                    "      - name: Parse Staging Payload & Generate Capacitor Android Project",
-                    "        env:",
-                    "          BUILD_TAG: ${{ github.event.inputs.build_tag }}",
-                    "        run: |",
-                    "          node -e '",
-                    "            const fs = require(\"fs\");",
-                    "            const tag = process.env.BUILD_TAG;",
-                    "            const data = JSON.parse(fs.readFileSync(\".apkforge-staging/\" + tag + \".json\", \"utf8\"));",
-                    "            fs.mkdirSync(\"www\", { recursive: true });",
-                    "            fs.writeFileSync(\"www/index.html\", Buffer.from(data.html_base64, \"base64\"));",
-                    "            if (data.icon_base64) {",
-                    "              fs.writeFileSync(\"icon.png\", Buffer.from(data.icon_base64, \"base64\"));",
-                    "            }",
-                    "            fs.writeFileSync(\"package.json\", JSON.stringify({",
-                    "              name: \"apkforge-app\",",
-                    "              version: data.app_version,",
-                    "              dependencies: {",
-                    "                \"@capacitor/core\": \"6.1.2\",",
-                    "                \"@capacitor/cli\": \"6.1.2\",",
-                    "                \"@capacitor/android\": \"6.1.2\"",
-                    "              }",
-                    "            }, null, 2));",
-                    "            fs.writeFileSync(\"capacitor.config.json\", JSON.stringify({",
-                    "              appId: data.package_id,",
-                    "              appName: data.app_name,",
-                    "              webDir: \"www\"",
-                    "            }, null, 2));",
-                    "          '",
-                    "          npm install",
-                    "          npx cap add android",
-                    "",
-                    "      - name: Inject Custom App Icon & Build APK",
-                    "        run: |",
-                    "          if [ -f \"icon.png\" ]; then",
-                    "            rm -rf android/app/src/main/res/mipmap-anydpi-v26",
-                    "            for dir in android/app/src/main/res/mipmap-*dpi; do",
-                    "              if [ -d \"$dir\" ]; then",
-                    "                cp icon.png \"$dir/ic_launcher.png\"",
-                    "                cp icon.png \"$dir/ic_launcher_round.png\"",
-                    "                cp icon.png \"$dir/ic_launcher_foreground.png\"",
-                    "              fi",
-                    "            done",
-                    "          fi",
-                    "          cd android",
-                    "          chmod +x gradlew",
-                    "          ./gradlew assembleDebug --no-daemon",
-                    "          cp app/build/outputs/apk/debug/app-debug.apk ../app-release-signed.apk",
-                    "",
-                    "      - name: Cleanup Staging File",
-                    "        if: always()",
-                    "        env:",
-                    "          BUILD_TAG: ${{ github.event.inputs.build_tag }}",
-                    "        run: |",
-                    "          rm -f \".apkforge-staging/${BUILD_TAG}.json\"",
-                    "          git config user.name \"APK Forge Bot\"",
-                    "          git config user.email \"bot@apkforge.local\"",
-                    "          git add -A",
-                    "          git commit -m \"Cleanup staging ${BUILD_TAG}\" || true",
-                    "          git pull --rebase || true",
-                    "          git push || true",
-                    "",
-                    "      - name: Upload Compiled APK Artifact",
-                    "        uses: actions/upload-artifact@v4",
-                    "        with:",
-                    "          name: compiled-android-apk",
-                    "          path: app-release-signed.apk"
-                ].join("\n");
-
-                var blob = new Blob([yaml], { type: "text/yaml;charset=utf-8" });
-                triggerBlobDownload(blob, "build-apk.yml");
-                showToast("File build-apk.yml berhasil diunduh.", "success");
-            }
-
-            function initApp() {
-                byId("nav-studio").addEventListener("click", function () { switchTab("studio"); });
-                byId("nav-history").addEventListener("click", function () { switchTab("history"); });
-                byId("nav-settings").addEventListener("click", function () { switchTab("settings"); });
-
-                byId("srcBtn-link").addEventListener("click", function () { setSourceType("link"); });
-                byId("srcBtn-html").addEventListener("click", function () { setSourceType("html"); });
-                byId("srcBtn-file").addEventListener("click", function () { setSourceType("file"); });
-
-                byId("appNameInput").addEventListener("input", updateLivePreview);
-                byId("appVersionInput").addEventListener("input", updateLivePreview);
-                byId("appIconInput").addEventListener("change", handleIconUpload);
-                byId("sourceFileInput").addEventListener("change", handleProjectFileUpload);
-                byId("insertSampleHtmlBtn").addEventListener("click", insertSampleHtml);
-
-                byId("toggleAdvancedBtn").addEventListener("click", function () {
-                    var box = byId("advancedOptionsBox");
-                    var chev = byId("advancedChevron");
-                    box.classList.toggle("hidden");
-                    chev.classList.toggle("rotate-180");
-                });
-
-                byId("buildSubmitBtn").addEventListener("click", initiateApkBuild);
-
-                var filterTypes = ["all", "success", "error"];
-                for (var f = 0; f < filterTypes.length; f++) {
-                    (function (ft) {
-                        byId("filterBtn-" + ft).addEventListener("click", function () {
-                            currentHistoryFilter = ft;
-                            syncFilterButtonsUI(ft);
-                            renderHistoryList();
-                        });
-                    })(filterTypes[f]);
-                }
-
-                byId("cancelDeleteBtn").addEventListener("click", function () {
-                    pendingDeleteId = null;
-                    byId("deleteConfirmModal").classList.add("hidden");
-                    byId("deleteConfirmModal").classList.remove("flex");
-                });
-
-                byId("confirmDeleteBtn").addEventListener("click", function () {
-                    if (!pendingDeleteId) return;
-                    var records = getHistoryRecords();
-                    var updated = records.filter(function (r) {
-                        if (r.status === "SUCCESS") return true;
-                        return r.id !== pendingDeleteId;
-                    });
-                    saveHistoryRecords(updated);
-                    pendingDeleteId = null;
-                    byId("deleteConfirmModal").classList.add("hidden");
-                    byId("deleteConfirmModal").classList.remove("flex");
-                    renderHistoryList();
-                    showToast("Log error berhasil dihapus secara manual.", "info");
-                });
-
-                byId("saveSettingsBtn").addEventListener("click", function () {
-                    var newSettings = {
-                        buildMode: byId("buildModeSelect").value,
-                        ghOwner: byId("ghOwnerInput").value.trim(),
-                        ghRepo: byId("ghRepoInput").value.trim() || "apk-forge-builder",
-                        ghToken: byId("ghTokenInput").value.trim()
-                    };
-                    safeSetItem(STORAGE_SETTINGS_KEY, JSON.stringify(newSettings));
-                    updateHeaderEngineIndicator(newSettings);
-                    showToast("Pengaturan mesin build berhasil disimpan.", "success");
-                });
-
-                byId("downloadWorkflowBtn").addEventListener("click", downloadWorkflowYaml);
-
-                applySettingsToForm();
-                updateLivePreview();
-                updateHistoryBadge();
-            }
-
-            if (document.readyState === "loading") {
-                document.addEventListener("DOMContentLoaded", initApp);
+            const d = Math.floor(sec / 86400);
+            const h = Math.floor((sec % 86400) / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            const dFloat = sec / 86400;
+
+            document.getElementById('hero-days').textContent = d;
+            document.getElementById('hero-clock').textContent = `${String(h).padStart(2,'0')}j ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}d`;
+
+            const nextG = GOALS.find(g => dFloat < g) || 90;
+            const prevG = GOALS[GOALS.indexOf(nextG) - 1] || 0;
+            const pct = Math.min(100, Math.max(2, Math.round(((dFloat - prevG) / Math.max(1, nextG - prevG)) * 100)));
+            document.getElementById('next-goal-label').textContent = `Target: Hari ke-${nextG}`;
+            document.getElementById('next-goal-pct').textContent = `${pct}%`;
+            document.getElementById('next-goal-bar').style.width = `${pct}%`;
+
+            const hr = now.getHours();
+            const chip = document.getElementById('status-chip-text');
+            if (hr >= 21 || hr <= 4) {
+                chip.textContent = `Hari ke-${d + 1} • Jam Rawan Malam`;
             } else {
-                initApp();
+                chip.textContent = `Hari ke-${d + 1} • Kendali Aktif`;
             }
-        })();
+
+            const bestD = Math.floor(data.bestSec / 86400);
+            const bestH = Math.floor((data.bestSec % 86400) / 3600);
+            document.getElementById('stat-best').textContent = bestD > 0 ? `${bestD}H ${bestH}J` : `${bestH} Jam`;
+            document.getElementById('stat-urges').textContent = `${data.urgesWon}x`;
+            const savedMin = Math.floor(dFloat * 45);
+            document.getElementById('stat-saved').textContent = savedMin >= 60 ? `${(savedMin/60).toFixed(1)}j` : `${savedMin}m`;
+
+            renderProgressTab(d, dFloat);
+        }
+
+        function renderHeader() {
+            const lvl = Math.floor(data.xp / 150) + 1;
+            document.getElementById('top-level-badge').textContent = `Lv.${lvl} • ${data.xp} XP`;
+
+            const ranks = ["Inisiator", "Pejuang", "Penjaga Fokus", "Pengendali", "Master Disiplin", "Legenda"];
+            const rankName = ranks[Math.min(ranks.length - 1, lvl - 1)];
+            const rankEl = document.getElementById('home-rank-summary');
+            if (rankEl) rankEl.textContent = rankName;
+
+            updateHomeSummaries();
+            renderQuoteDisplay();
+        }
+
+        function updateHomeSummaries() {
+            const doneCount = data.habits.filter(h => h.done).length;
+            const totalCount = data.habits.length;
+            const habitEl = document.getElementById('home-habit-summary');
+            if (habitEl) habitEl.textContent = `${doneCount} / ${totalCount}`;
+
+            const logEl = document.getElementById('home-log-summary');
+            if (logEl) logEl.textContent = `${data.logs.length} Catatan`;
+
+            renderPledgeCard();
+        }
+
+        function renderQuoteDisplay() {
+            const el = document.getElementById('mini-quote');
+            const tagEl = document.getElementById('quote-tag');
+            if (!el || !tagEl) return;
+
+            el.style.opacity = '0';
+            setTimeout(() => {
+                if (quoteIndex === 0) {
+                    tagEl.innerHTML = `<i data-lucide="sparkles" class="w-3 h-3"></i> Alasan Utama Lu`;
+                    el.textContent = `"${data.quote}"`;
+                } else {
+                    const item = MOTIVATIONS[(quoteIndex - 1) % MOTIVATIONS.length];
+                    tagEl.innerHTML = `<i data-lucide="flame" class="w-3 h-3"></i> ${item.tag}`;
+                    el.textContent = `"${item.text}"`;
+                }
+                lucide.createIcons();
+                el.style.opacity = '1';
+            }, 150);
+        }
+
+        function nextQuote(manual = false) {
+            quoteIndex = (quoteIndex + 1) % (MOTIVATIONS.length + 1);
+            quoteCountdown = 8;
+            document.getElementById('quote-timer-bar').style.width = '100%';
+            renderQuoteDisplay();
+        }
+
+        function tickQuoteBar() {
+            quoteCountdown--;
+            const bar = document.getElementById('quote-timer-bar');
+            if (bar) bar.style.width = `${Math.max(0, (quoteCountdown / 8) * 100)}%`;
+            if (quoteCountdown <= 0) {
+                nextQuote(false);
+            }
+        }
+
+        function renderProgressTab(cleanDays, dFloat) {
+            document.getElementById('pct-90-label').textContent = `${Math.min(100, Math.round((dFloat / 90) * 100))}%`;
+            let grid = '';
+            for (let i = 1; i <= 90; i++) {
+                const done = i <= cleanDays;
+                const curr = i === cleanDays + 1;
+                let cls = "bg-white/[0.04] text-zinc-600";
+                if (done) cls = "bg-gradient-to-br from-emerald-300 to-emerald-500 text-black font-bold shadow-[0_0_8px_rgba(16,185,129,0.3)]";
+                else if (curr) cls = "bg-emerald-400/20 text-emerald-300 border border-emerald-400/50 font-bold";
+                grid += `<div class="aspect-square rounded-lg ${cls} flex items-center justify-center text-[10px]">${i}</div>`;
+            }
+            document.getElementById('grid-90').innerHTML = grid;
+
+            document.getElementById('milestone-cards').innerHTML = BRAIN_STAGES.map((st, idx) => {
+                const done = dFloat >= st.day;
+                const pct = Math.min(100, Math.round((dFloat / st.day) * 100));
+
+                if (done) {
+                    return `
+                        <div onclick="openBioModal(${idx})" class="milestone-unlocked-card hover:brightness-110 active:scale-[0.99] rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer transition">
+                            <div class="trophy-badge w-11 h-11 shrink-0 rounded-xl flex flex-col items-center justify-center text-black">
+                                <i data-lucide="${st.icon}" class="w-4 h-4 stroke-[2.5]"></i>
+                                <span class="text-[9px] font-extrabold leading-none mt-0.5">${st.day}H</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 truncate">${st.rankTitle}</span>
+                                    <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-[9px] font-extrabold uppercase tracking-wider text-amber-300">
+                                        TERCAPAI
+                                    </span>
+                                </div>
+                                <div class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">${st.title}</div>
+                                <div class="flex items-center justify-between gap-2 mt-1">
+                                    <span class="text-[11px] text-zinc-400 truncate">${st.desc}</span>
+                                    <span class="shrink-0 text-[10px] font-semibold text-emerald-400 flex items-center gap-0.5">
+                                        Jurnal <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div onclick="openBioModal(${idx})" class="glass-card hover:bg-white/[0.06] active:scale-[0.99] rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer transition">
+                        <div class="w-11 h-11 shrink-0 rounded-xl flex flex-col items-center justify-center font-display font-bold text-xs bg-white/5 border border-white/10 text-zinc-400">
+                            <span>${st.day}H</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs sm:text-sm font-bold text-white truncate">${st.title}</span>
+                                <span class="shrink-0 font-display text-xs font-bold text-zinc-500">${pct}%</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 mt-1">
+                                <span class="text-[11px] text-zinc-400 truncate">${st.desc}</span>
+                                <span class="shrink-0 text-[10px] font-semibold text-sky-400 flex items-center gap-0.5">
+                                    Jurnal <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openBioModal(idx) {
+            const st = BRAIN_STAGES[idx];
+            if (!st) return;
+            const dFloat = Math.max(0, (Date.now() - data.startTime) / 86400000);
+            const unlocked = dFloat >= st.day;
+
+            const badge = document.getElementById('bio-badge');
+            if (unlocked) {
+                badge.className = "inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300 mb-2";
+                badge.textContent = `Hari ke-${st.day} • ${st.rankTitle} (Tercapai)`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 mb-2";
+                badge.textContent = `Target Hari ke-${st.day} • Pratinjau Medis`;
+            }
+
+            document.getElementById('bio-title').textContent = st.title;
+            document.getElementById('bio-mechanism').textContent = st.mechanism;
+            document.getElementById('bio-symptoms').textContent = st.symptoms;
+            document.getElementById('bio-action').textContent = st.action;
+
+            document.getElementById('modal-bio').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderHabits() {
+            const listEl = document.getElementById('habit-list');
+            const today = getTodayStr();
+            if (data.habits.length === 0) {
+                listEl.innerHTML = `
+                    <div class="glass-card rounded-2xl p-5 text-center text-xs text-zinc-400">
+                        Belum ada kebiasaan. Pencet <span class="text-emerald-400 font-bold">+ Tambah</span> di atas buat bikin target harian lu.
+                    </div>
+                `;
+            } else {
+                listEl.innerHTML = data.habits.map(h => {
+                    const claimedToday = h.lastClaimedDate === today;
+                    return `
+                    <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2.5">
+                        <div onclick="toggleHabit('${h.id}')" class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+                            <div class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center border transition ${h.done ? 'bg-emerald-400 border-emerald-400 text-black' : 'border-white/20'}">
+                                ${h.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-medium truncate ${h.done ? 'line-through text-zinc-500' : 'text-white'}">${h.text.replace(/</g, '&lt;')}</div>
+                                <div class="text-[10px] font-bold ${claimedToday ? 'text-zinc-500' : 'text-emerald-400'}">
+                                    ${claimedToday ? 'XP Hari Ini Sudah Diklaim ✓' : `+${h.xp} XP`}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openHabitModal('${h.id}')" class="p-2 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer" title="Edit Kebiasaan">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteHabit('${h.id}')" class="p-2 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition cursor-pointer" title="Hapus Kebiasaan">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `}).join('');
+            }
+
+            const activeShields = data.shields.filter(s => s.on).length;
+            const shieldPct = Math.round((activeShields / Math.max(1, data.shields.length)) * 100);
+            const shieldBadge = document.getElementById('shield-strength-badge');
+            if (shieldBadge) {
+                shieldBadge.textContent = `Pertahanan ${shieldPct}%`;
+                shieldBadge.className = shieldPct === 100
+                    ? "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300"
+                    : "text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/5 text-zinc-400";
+            }
+
+            document.getElementById('shield-list').innerHTML = data.shields.map(s => `
+                <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div onclick="openShieldInfo('${s.id}')" class="flex-1 cursor-pointer">
+                        <div class="text-xs sm:text-sm font-medium ${s.on ? 'text-white' : 'text-zinc-300'}">${s.text}</div>
+                        <div class="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-1">
+                            <i data-lucide="info" class="w-3 h-3 text-sky-400"></i> Tap teks untuk panduan setting
+                        </div>
+                    </div>
+                    <button onclick="toggleShield('${s.id}')" class="text-[10px] font-bold px-3 py-1.5 rounded-full shrink-0 cursor-pointer transition ${s.on ? 'bg-emerald-400 text-black' : 'bg-white/10 text-zinc-400 hover:text-white'}">
+                        ${s.on ? 'AKTIF' : 'PASANG'}
+                    </button>
+                </div>
+            `).join('');
+            updateHomeSummaries();
+            lucide.createIcons();
+        }
+
+        function openShieldInfo(id) {
+            const s = data.shields.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('shield-info-title').textContent = s.text;
+            document.getElementById('shield-info-why').textContent = s.why || "Mengunci celah pemicu di lingkungan sekitar agar tidak mengandalkan niat semata.";
+            document.getElementById('shield-info-steps').textContent = s.steps || "Terapkan aturan ini di perangkat lu secara konsisten.";
+
+            const btn = document.getElementById('shield-info-toggle-btn');
+            if (s.on) {
+                btn.textContent = "Status: Sudah Aktif ✓ (Matikan)";
+                btn.className = "w-full bg-white/10 hover:bg-white/15 text-zinc-200 font-bold text-xs py-3.5 rounded-full transition cursor-pointer";
+            } else {
+                btn.textContent = s.claimed ? "Aktifkan Kembali" : "Tandai Sudah Dipasang (+20 XP)";
+                btn.className = "w-full bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs py-3.5 rounded-full transition cursor-pointer";
+            }
+            btn.onclick = () => {
+                toggleShield(s.id);
+                closeModal('modal-shield-info');
+            };
+            document.getElementById('modal-shield-info').classList.remove('hidden');
+        }
+
+        function openHabitModal(id = null) {
+            const titleEl = document.getElementById('habit-modal-title');
+            const idInput = document.getElementById('edit-habit-id');
+            const nameInput = document.getElementById('habit-name-input');
+
+            if (id) {
+                const h = data.habits.find(x => x.id === id);
+                if (!h) return;
+                titleEl.textContent = 'Edit Kebiasaan';
+                idInput.value = h.id;
+                nameInput.value = h.text;
+                const xpRadio = document.querySelector(`input[name="habit_xp"][value="${h.xp}"]`) || document.querySelector('input[name="habit_xp"][value="35"]');
+                if (xpRadio) xpRadio.checked = true;
+            } else {
+                titleEl.textContent = 'Tambah Kebiasaan Baru';
+                idInput.value = '';
+                nameInput.value = '';
+                const defaultXp = document.querySelector('input[name="habit_xp"][value="25"]');
+                if (defaultXp) defaultXp.checked = true;
+            }
+            document.getElementById('modal-habit').classList.remove('hidden');
+            nameInput.focus();
+        }
+
+        function saveHabitForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-habit-id').value;
+            const text = document.getElementById('habit-name-input').value.trim();
+            const xp = Number(document.querySelector('input[name="habit_xp"]:checked').value) || 25;
+            if (!text) return;
+
+            if (editId) {
+                const h = data.habits.find(x => x.id === editId);
+                if (h) {
+                    h.text = text;
+                    h.xp = xp;
+                    save();
+                    renderHabits();
+                    closeModal('modal-habit');
+                    toast("Kebiasaan berhasil diperbarui!");
+                }
+            } else {
+                data.habits.push({
+                    id: 'h_' + Date.now(),
+                    text,
+                    xp,
+                    done: false,
+                    lastClaimedDate: null
+                });
+                save();
+                renderHabits();
+                closeModal('modal-habit');
+                toast("Kebiasaan baru ditambahkan!");
+            }
+        }
+
+        function deleteHabit(id) {
+            data.habits = data.habits.filter(x => x.id !== id);
+            save();
+            renderHabits();
+            toast("Kebiasaan dihapus.");
+        }
+
+        function getMoodIconSvg(mood) {
+            if (mood === 'Aman') {
+                return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+            }
+            if (mood === 'Tergoda') {
+                return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`;
+            }
+            if (mood === 'Berat') {
+                return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
+            }
+            return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
+        }
+
+        function getTriggerIconSvg(trigger) {
+            switch (trigger) {
+                case 'Bosan':
+                    return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+                case 'Sendirian':
+                    return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+                case 'Stres / Capek':
+                    return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`;
+                case 'Medsos / HP':
+                    return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" x2="12.01" y1="18" y2="18"/></svg>`;
+                case 'Dorongan Mendadak':
+                    return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+                default:
+                    return `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`;
+            }
+        }
+
+        function renderJournal() {
+            const feed = document.getElementById('journal-feed');
+            const delAllBtn = document.getElementById('btn-delete-all');
+
+            if (data.logs.length === 0) {
+                if (delAllBtn) delAllBtn.classList.add('hidden');
+                feed.innerHTML = `
+                    <div class="glass-card rounded-3xl p-8 text-center space-y-2">
+                        <div class="w-10 h-10 rounded-2xl bg-white/5 text-zinc-400 flex items-center justify-center mx-auto">
+                            <i data-lucide="book-open" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-sm font-bold text-white">Belum Ada Catatan</div>
+                        <p class="text-xs text-zinc-400">Tekan tombol <span class="text-emerald-400 font-semibold">+ Tulis</span> di atas untuk mencatat progres hari ini.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            if (delAllBtn) delAllBtn.classList.remove('hidden');
+
+            const moodColors = {
+                'Aman': 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30',
+                'Tergoda': 'bg-amber-400/15 text-amber-300 border-amber-400/30',
+                'Berat': 'bg-rose-400/15 text-rose-300 border-rose-400/30',
+                'Reset': 'bg-zinc-500/20 text-zinc-300 border-zinc-500/30'
+            };
+
+            feed.innerHTML = data.logs.slice().reverse().map(l => {
+                const badgeCls = moodColors[l.mood] || 'bg-white/10 text-emerald-300 border-white/10';
+                const urgeLvl = l.urgeLevel || (l.mood === 'Aman' ? 2 : l.mood === 'Tergoda' ? 6 : 8);
+                const triggerTxt = l.trigger || 'Terkendali';
+                const planHtml = l.plan
+                    ? `<div class="bg-white/[0.03] border border-white/5 rounded-xl px-3 py-2 text-[11px] text-zinc-300 flex items-start gap-1.5">
+                           <i data-lucide="target" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
+                           <span><strong class="text-emerald-300">Fokus Besok:</strong> ${l.plan.replace(/</g, '&lt;')}</span>
+                       </div>`
+                    : '';
+
+                return `
+                <div class="glass-card rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-white">Hari ke-${l.day} <span class="text-zinc-500 font-normal">• ${l.date}</span></span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">
+                            ${getMoodIconSvg(l.mood)}
+                            <span>${l.mood}</span>
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 text-zinc-300">
+                            <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+                            <span>Urge: ${urgeLvl}/10</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 text-sky-300">
+                            ${getTriggerIconSvg(triggerTxt)}
+                            <span>Pemicu: ${triggerTxt}</span>
+                        </span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${l.text.replace(/</g, '&lt;')}</p>
+                    ${planHtml}
+
+                    <div class="pt-2 border-t border-white/5 flex items-center justify-end gap-2">
+                        <button onclick="openEditLog(${l.id})" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-zinc-300 flex items-center gap-1 transition cursor-pointer">
+                            <i data-lucide="pencil" class="w-3 h-3"></i> Edit
+                        </button>
+                        <button onclick="askDeleteOne(${l.id})" class="px-2.5 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-400 flex items-center gap-1 transition cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `}).join('');
+            updateHomeSummaries();
+            lucide.createIcons();
+        }
+
+        function addXP(pts, msg) {
+            data.xp += pts;
+            save();
+            renderHeader();
+            toast(msg);
+            if (typeof confetti === 'function') confetti({ particleCount: 35, spread: 50, origin: { y: 0.7 } });
+        }
+
+        function toggleHabit(id) {
+            const h = data.habits.find(x => x.id === id);
+            if (!h) return;
+            const today = getTodayStr();
+            h.done = !h.done;
+
+            if (h.done) {
+                if (h.lastClaimedDate !== today) {
+                    h.lastClaimedDate = today;
+                    addXP(h.xp, `Misi selesai! +${h.xp} XP`);
+                } else {
+                    save();
+                    toast("Misi dicentang (XP hari ini sudah diklaim).");
+                }
+            } else {
+                save();
+            }
+            renderHabits();
+        }
+
+        function resetHabits() {
+            data.habits.forEach(h => h.done = false);
+            save();
+            renderHabits();
+            toast("Centang di-reset (XP hari ini tidak bisa di-farming).");
+        }
+
+        function toggleShield(id) {
+            const s = data.shields.find(x => x.id === id);
+            if (!s) return;
+            s.on = !s.on;
+            if (s.on && !s.claimed) {
+                s.claimed = true;
+                addXP(20, "Benteng aktif! +20 XP");
+            }
+            save();
+            renderHabits();
+        }
+
+        // ==================== ALIGNED NEURAL OVERRIDE SOS ====================
+        let sosInt = null, breathInt = null, pushups = 0, tapPts = 0, tapCombo = 1, lastTapTime = 0;
+
+        function openSOS() {
+            document.getElementById('modal-sos').classList.remove('hidden');
+            document.getElementById('sos-anchor-quote').textContent = `"${data.quote}"`;
+            switchSOS('breathe');
+
+            pushups = 0;
+            tapPts = 0;
+            tapCombo = 1;
+            lastTapTime = 0;
+            document.getElementById('pushup-val').textContent = '0';
+            document.getElementById('pushup-target-lbl').textContent = '0 / 15 Rep';
+            document.getElementById('pushup-bar').style.width = '0%';
+            document.getElementById('tap-score').textContent = '0';
+            document.getElementById('tap-combo').textContent = 'Combo 1x';
+
+            let t = 180;
+            document.getElementById('sos-timer').textContent = '03:00';
+            document.getElementById('sos-wave-bar').style.width = '100%';
+
+            clearInterval(sosInt);
+            clearInterval(breathInt);
+
+            sosInt = setInterval(() => {
+                t--;
+                document.getElementById('sos-timer').textContent = `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
+                document.getElementById('sos-wave-bar').style.width = `${Math.max(0, (t / 180) * 100)}%`;
+                if (t <= 0) clearInterval(sosInt);
+            }, 1000);
+
+            let cycleSec = 0;
+            const updateBreathPhase = () => {
+                const orb = document.getElementById('breath-orb');
+                const cue = document.getElementById('breath-cue');
+                const secEl = document.getElementById('breath-sec');
+                if (!orb || !cue || !secEl) return;
+
+                if (cycleSec < 4) {
+                    cue.textContent = "Tarik Napas";
+                    secEl.textContent = `${4 - cycleSec}d`;
+                    orb.style.transform = "scale(1.24)";
+                    orb.style.borderColor = "rgba(52, 211, 153, 0.9)";
+                } else if (cycleSec < 11) {
+                    cue.textContent = "Tahan";
+                    secEl.textContent = `${11 - cycleSec}d`;
+                    orb.style.transform = "scale(1.24)";
+                    orb.style.borderColor = "rgba(251, 191, 36, 0.85)";
+                } else {
+                    cue.textContent = "Hembuskan";
+                    secEl.textContent = `${19 - cycleSec}d`;
+                    orb.style.transform = "scale(0.95)";
+                    orb.style.borderColor = "rgba(56, 189, 248, 0.75)";
+                }
+                cycleSec = (cycleSec + 1) % 19;
+            };
+            updateBreathPhase();
+            breathInt = setInterval(updateBreathPhase, 1000);
+            lucide.createIcons();
+        }
+
+        function switchSOS(m) {
+            ['breathe', 'pushup', 'tap'].forEach(k => {
+                document.getElementById(`pane-${k}`).classList.toggle('hidden', k !== m);
+                document.getElementById(`btn-sos-${k}`).className = k === m
+                    ? "py-1.5 rounded-full text-xs font-bold bg-white text-black cursor-pointer"
+                    : "py-1.5 rounded-full text-xs font-semibold text-zinc-400 cursor-pointer";
+            });
+        }
+
+        function addPushup() {
+            pushups++;
+            document.getElementById('pushup-val').textContent = pushups;
+            document.getElementById('pushup-target-lbl').textContent = `${pushups} / 15 Rep`;
+            document.getElementById('pushup-bar').style.width = `${Math.min(100, Math.round((pushups / 15) * 100))}%`;
+            if (pushups === 15) {
+                toast("Target 15 Push-Up tercapai! Mantap!");
+            }
+        }
+
+        function hitDot() {
+            const now = Date.now();
+            if (lastTapTime && (now - lastTapTime) < 1100) {
+                tapCombo = Math.min(8, tapCombo + 1);
+            } else {
+                tapCombo = 1;
+            }
+            lastTapTime = now;
+            tapPts += tapCombo;
+
+            document.getElementById('tap-score').textContent = tapPts;
+            document.getElementById('tap-combo').textContent = `Combo ${tapCombo}x`;
+            const d = document.getElementById('tap-dot');
+            d.style.top = `${14 + Math.random() * 62}%`;
+            d.style.left = `${10 + Math.random() * 72}%`;
+        }
+
+        function defeatUrge() {
+            closeModal('modal-sos');
+            data.urgesWon++;
+            const day = Math.floor((Date.now() - data.startTime) / 86400000) + 1;
+            data.logs.push({
+                id: Date.now(),
+                day,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+                mood: "Tergoda",
+                urgeLevel: 8,
+                trigger: "Dorongan Mendadak",
+                text: "Berhasil melewati dorongan lewat Mode SOS!",
+                plan: "Tetap jaga jarak dari HP saat sendirian."
+            });
+            addXP(75, "Lu menang lawan dorongan! +75 XP");
+            renderJournal();
+        }
+
+        function updateUrgeLabel(val) {
+            const v = Number(val);
+            let desc = "Rendah";
+            let cls = "font-display font-bold text-emerald-400";
+            if (v >= 4 && v <= 7) { desc = "Sedang"; cls = "font-display font-bold text-amber-400"; }
+            else if (v >= 8) { desc = "Tinggi"; cls = "font-display font-bold text-rose-400"; }
+            const lbl = document.getElementById('urge-level-label');
+            if (lbl) {
+                lbl.className = cls;
+                lbl.textContent = `${v} / 10 (${desc})`;
+            }
+        }
+
+        function openCheckin() {
+            document.getElementById('edit-log-id').value = '';
+            document.getElementById('checkin-modal-title').textContent = 'Lapor Hari Ini';
+            document.getElementById('checkin-submit-btn').textContent = 'Simpan (+50 XP)';
+            document.getElementById('checkin-text').value = '';
+            document.getElementById('checkin-plan').value = '';
+            document.getElementById('checkin-urge-level').value = 2;
+            updateUrgeLabel(2);
+            const defaultMood = document.querySelector('input[name="mood"][value="Aman"]');
+            if (defaultMood) defaultMood.checked = true;
+            const defaultTrig = document.querySelector('input[name="trigger"][value="Terkendali"]');
+            if (defaultTrig) defaultTrig.checked = true;
+            document.getElementById('modal-checkin').classList.remove('hidden');
+        }
+
+        function openEditLog(id) {
+            const log = data.logs.find(x => x.id === id);
+            if (!log) return;
+            document.getElementById('edit-log-id').value = log.id;
+            document.getElementById('checkin-modal-title').textContent = `Edit Jurnal (Hari ke-${log.day})`;
+            document.getElementById('checkin-submit-btn').textContent = 'Simpan Perubahan';
+            document.getElementById('checkin-text').value = log.text;
+            document.getElementById('checkin-plan').value = log.plan || '';
+            const lvl = log.urgeLevel || 3;
+            document.getElementById('checkin-urge-level').value = lvl;
+            updateUrgeLabel(lvl);
+            const moodRadio = document.querySelector(`input[name="mood"][value="${log.mood}"]`);
+            if (moodRadio) moodRadio.checked = true;
+            const trigRadio = document.querySelector(`input[name="trigger"][value="${log.trigger || 'Terkendali'}"]`);
+            if (trigRadio) trigRadio.checked = true;
+            document.getElementById('modal-checkin').classList.remove('hidden');
+        }
+
+        function saveCheckin(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-log-id').value;
+            const mood = document.querySelector('input[name="mood"]:checked').value;
+            const trigger = document.querySelector('input[name="trigger"]:checked')?.value || 'Terkendali';
+            const urgeLevel = Number(document.getElementById('checkin-urge-level').value) || 2;
+            const text = document.getElementById('checkin-text').value.trim();
+            const plan = document.getElementById('checkin-plan').value.trim();
+            if (!text) return;
+
+            if (editId) {
+                const log = data.logs.find(x => x.id === Number(editId));
+                if (log) {
+                    log.mood = mood;
+                    log.trigger = trigger;
+                    log.urgeLevel = urgeLevel;
+                    log.text = text;
+                    log.plan = plan;
+                    save();
+                    closeModal('modal-checkin');
+                    renderJournal();
+                    toast("Catatan jurnal diperbarui!");
+                }
+                return;
+            }
+
+            const day = Math.floor((Date.now() - data.startTime) / 86400000) + 1;
+            data.logs.push({
+                id: Date.now(),
+                day,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+                mood,
+                trigger,
+                urgeLevel,
+                text,
+                plan
+            });
+            closeModal('modal-checkin');
+            addXP(50, "Check-in tersimpan! +50 XP");
+            renderJournal();
+        }
+
+        function askDeleteOne(id) {
+            pendingDeleteId = id;
+            document.getElementById('modal-delete-one').classList.remove('hidden');
+        }
+
+        function confirmDeleteOne() {
+            if (pendingDeleteId !== null) {
+                data.logs = data.logs.filter(x => x.id !== pendingDeleteId);
+                pendingDeleteId = null;
+                save();
+                renderJournal();
+                toast("Satu catatan jurnal dihapus.");
+            }
+            closeModal('modal-delete-one');
+        }
+
+        function openDeleteAllModal() {
+            if (data.logs.length === 0) return;
+            document.getElementById('del-all-count').textContent = data.logs.length;
+            document.getElementById('del-all-badge').textContent = 'Langkah 1 dari 2';
+            document.getElementById('del-all-step-1').classList.remove('hidden');
+            document.getElementById('del-all-step-2').classList.add('hidden');
+            document.getElementById('del-all-confirm-input').value = '';
+            document.getElementById('btn-final-delete-all').disabled = true;
+            document.getElementById('modal-delete-all').classList.remove('hidden');
+        }
+
+        function goDeleteStep2() {
+            document.getElementById('del-all-badge').textContent = 'Langkah 2 dari 2';
+            document.getElementById('del-all-step-1').classList.add('hidden');
+            document.getElementById('del-all-step-2').classList.remove('hidden');
+            document.getElementById('del-all-confirm-input').focus();
+        }
+
+        function checkDeleteAllInput() {
+            const val = document.getElementById('del-all-confirm-input').value.trim().toUpperCase();
+            document.getElementById('btn-final-delete-all').disabled = (val !== 'HAPUS');
+        }
+
+        function executeDeleteAll() {
+            const val = document.getElementById('del-all-confirm-input').value.trim().toUpperCase();
+            if (val !== 'HAPUS') return;
+            data.logs = [];
+            save();
+            renderJournal();
+            closeModal('modal-delete-all');
+            toast("Semua catatan jurnal berhasil dihapus.");
+        }
+
+        function openSettings() {
+            const dt = new Date(data.startTime);
+            document.getElementById('input-start').value = new Date(dt.getTime() - dt.getTimezoneOffset()*60000).toISOString().slice(0, 16);
+            document.getElementById('modal-settings').classList.remove('hidden');
+        }
+
+        function applyStartTime() {
+            const v = document.getElementById('input-start').value;
+            if (v && new Date(v).getTime() <= Date.now()) {
+                data.startTime = new Date(v).getTime();
+                save(); tick(); closeModal('modal-settings');
+                toast("Waktu mulai diperbarui!");
+            }
+        }
+
+        function resetStreak() {
+            data.startTime = Date.now();
+            data.logs.push({ id: Date.now(), day: 1, date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }), mood: "Reset", text: "Reset timer dan mulai ulang dengan lebih kuat." });
+            save(); tick(); renderJournal(); closeModal('modal-settings');
+            toast("Timer di-reset. Level tetap aman!");
+        }
+
+        function openMotivation() {
+            document.getElementById('input-quote').value = data.quote;
+            document.getElementById('modal-motivation').classList.remove('hidden');
+        }
+
+        function saveQuote() {
+            const v = document.getElementById('input-quote').value.trim();
+            if (v) {
+                data.quote = v;
+                quoteIndex = 0;
+                quoteCountdown = 8;
+                save();
+                renderHeader();
+                closeModal('modal-motivation');
+                toast("Alasan diperbarui!");
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            if (id === 'modal-sos') { clearInterval(sosInt); clearInterval(breathInt); }
+        }
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        // ==================== KOMITMEN HARIAN & PEMUTUS POLA ====================
+        const QUICK_ACTIONS = [
+            "Lakukan 15x push-up atau squat sekarang juga untuk alihkan aliran darah.",
+            "Cuci muka pakai air dingin selama 20 detik, lalu tarik napas dalam 5 kali.",
+            "Taruh HP di meja, keluar kamar, dan ngobrol langsung sama orang rumah.",
+            "Minum 1 gelas penuh air putih dingin dan lakukan peregangan punggung.",
+            "Buka catatan atau buku, tulis 3 target yang pengen lu capai minggu ini.",
+            "Jalan kaki keluar ruangan selama 3 menit tanpa bawa HP."
+        ];
+        let quickActionIdx = 0;
+
+        function renderPledgeCard() {
+            const today = getTodayStr();
+            const isSigned = data.lastPledgeDate === today;
+            const btn = document.getElementById('btn-pledge');
+            const title = document.getElementById('pledge-title');
+            const sub = document.getElementById('pledge-sub');
+            if (!btn || !title || !sub) return;
+
+            if (isSigned) {
+                title.textContent = "Komitmen Hari Ini Terkunci";
+                sub.textContent = "Lu sudah berjanji menjaga kendali penuh hari ini.";
+                btn.textContent = "Terkunci ✓";
+                btn.disabled = true;
+                btn.className = "bg-white/10 text-emerald-300 font-bold text-xs px-3.5 py-2.5 rounded-full shrink-0 cursor-default";
+            } else {
+                title.textContent = "Komitmen Hari Ini";
+                sub.textContent = "Segel tekad bersih untuk hari ini (+25 XP)";
+                btn.textContent = "Segel";
+                btn.disabled = false;
+                btn.className = "bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs px-4 py-2.5 rounded-full shrink-0 transition cursor-pointer";
+            }
+        }
+
+        function signDailyPledge() {
+            const today = getTodayStr();
+            if (data.lastPledgeDate === today) return;
+            data.lastPledgeDate = today;
+            save();
+            renderPledgeCard();
+            addXP(25, "Komitmen hari ini disegel! +25 XP");
+        }
+
+        function rollQuickAction() {
+            quickActionIdx = (quickActionIdx + 1) % QUICK_ACTIONS.length;
+            const el = document.getElementById('quick-action-text');
+            if (el) el.textContent = QUICK_ACTIONS[quickActionIdx];
+        }
+
+        function completeQuickAction() {
+            rollQuickAction();
+            addXP(10, "Pola terputus! +10 XP");
+        }
+
+        load();
+        renderHeader();
+        renderHabits();
+        renderJournal();
+        tick();
+        setInterval(() => {
+            tick();
+            tickQuoteBar();
+        }, 1000);
     </script>
 </body>
 </html>
