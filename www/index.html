@@ -95,7 +95,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-sm font-bold tracking-tight text-white truncate">APK FORGE</h1>
-                        <span class="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">v3.5</span>
+                        <span class="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">v3.6</span>
                     </div>
                     <p class="text-[11px] text-slate-400 truncate">Studio Paket Android</p>
                 </div>
@@ -134,7 +134,6 @@
                 </div>
 
                 <div class="grid grid-cols-12 gap-3.5 items-center">
-                    <!-- Bingkai Layar HP Mini -->
                     <div class="col-span-5 phone-mockup-bg rounded-2xl border border-white/15 p-3 flex flex-col items-center justify-between aspect-[4/4.3] shadow-inner relative">
                         <div class="w-full flex items-center justify-between text-[9px] font-mono text-slate-400 px-0.5">
                             <span>09:41</span>
@@ -156,11 +155,9 @@
                             <span id="previewAppName" class="mt-2 text-[10px] font-medium text-white text-center truncate w-full px-1 drop-shadow">Aplikasi Baru</span>
                         </div>
 
-                        <!-- Mini Dock Indikator -->
                         <div class="w-4/5 h-2 rounded-full bg-white/10 backdrop-blur-md"></div>
                     </div>
 
-                    <!-- Info Ringkas Spesifikasi -->
                     <div class="col-span-7 space-y-2.5 pl-1">
                         <div class="bg-slate-950/60 rounded-xl p-2.5 border border-white/[0.06]">
                             <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Package ID</span>
@@ -279,7 +276,7 @@
                     </div>
                     <div class="col-span-4">
                         <label for="appVersionInput" class="block text-xs font-medium text-slate-300 mb-1">Versi</label>
-                        <input type="text" id="appVersionInput" value="1.0.0" placeholder="1.0.0" class="glass-input w-full rounded-xl px-3 py-2.5 text-sm font-mono text-white placeholder-slate-500">
+                        <input type="text" id="appVersionInput" value="1.0.0" placeholder="1.0.0" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500">
                     </div>
                 </div>
 
@@ -435,7 +432,7 @@
         </div>
     </div>
 
-    <!-- Floating Bottom Navigation Bar (Identitas Khas APK) -->
+    <!-- Floating Bottom Navigation Bar -->
     <div class="fixed bottom-4 inset-x-0 z-40 px-4 pointer-events-none">
         <nav class="floating-dock max-w-sm mx-auto rounded-full p-1.5 pointer-events-auto">
             <div class="grid grid-cols-3 gap-1">
@@ -492,11 +489,9 @@
                 try {
                     window.localStorage.setItem(key, val);
                 } catch (e) {
-                    // Tangani QuotaExceededError jika localStorage penuh akibat bundledHtml besar
                     if (key === STORAGE_HISTORY_KEY) {
                         try {
                             var parsed = JSON.parse(val);
-                            // Pangkas bundledHtml berat pada riwayat lama agar metadata & log error tetap tersimpan permanen
                             for (var i = 1; i < parsed.length; i++) {
                                 if (parsed[i].bundledHtml) {
                                     parsed[i].bundledHtml = "";
@@ -507,7 +502,6 @@
                             window.localStorage.setItem(key, slimmed);
                         } catch (innerErr) {
                             try {
-                                // Jika masih penuh, pangkas juga bundledHtml pada item terbaru agar log error tidak hilang
                                 var ultraSlim = JSON.parse(val).map(function (item) {
                                     var copy = Object.assign({}, item);
                                     copy.bundledHtml = "";
@@ -547,7 +541,7 @@
                     setTimeout(function () {
                         if (toast.parentNode) toast.parentNode.removeChild(toast);
                     }, 300);
-                }, 3500);
+                }, 4000);
             }
 
             function switchTab(tabName) {
@@ -819,6 +813,26 @@
                 return btoa(bin);
             }
 
+            async function fetchFailedStepDetail(owner, repo, runId, headers) {
+                try {
+                    var jobsRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/runs/" + runId + "/jobs", {
+                        headers: headers
+                    });
+                    if (!jobsRes.ok) return "";
+                    var jobsData = await jobsRes.json();
+                    var jobs = jobsData.jobs || [];
+                    for (var j = 0; j < jobs.length; j++) {
+                        var steps = jobs[j].steps || [];
+                        for (var s = 0; s < steps.length; s++) {
+                            if (steps[s].conclusion === "failure") {
+                                return "Gagal pada tahap: '" + steps[s].name + "'";
+                            }
+                        }
+                    }
+                } catch (e) {}
+                return "";
+            }
+
             async function runGitHubCloudBuild(meta, settings) {
                 var owner = settings.ghOwner.trim();
                 var repo = settings.ghRepo.trim();
@@ -860,9 +874,13 @@
                     throw new Error(putErr.message || "Gagal mengunggah ke repository GitHub (" + putRes.status + "). Periksa Token & Nama Repo.");
                 }
 
+                // Beri jeda 2 detik agar GitHub selesai mengindeks commit staging di cabang main sebelum dispatch
+                await new Promise(function (r) { setTimeout(r, 2000); });
+
                 appendTerminalLog("Memicu mesin kompilasi Android Gradle di cloud...", "text-indigo-300");
                 setBuildProgress(40, "Memicu Workflow Gradle...");
 
+                var triggerTime = Date.now() - 5000;
                 var dispatchRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/workflows/build-apk.yml/dispatches", {
                     method: "POST",
                     headers: headers,
@@ -888,19 +906,28 @@
                     if (!runsRes.ok) continue;
                     var runsData = await runsRes.json();
                     var runs = runsData.workflow_runs || [];
-                    if (runs.length > 0) {
-                        var latestRun = runs[0];
-                        runId = latestRun.id;
-                        var progressVal = Math.min(90, 55 + Math.floor(attempt * 1.2));
-                        setBuildProgress(progressVal, "Status Server: " + latestRun.status.toUpperCase());
+                    var matchedRun = null;
+                    for (var idx = 0; idx < runs.length; idx++) {
+                        var createdMs = new Date(runs[idx].created_at).getTime();
+                        if (createdMs >= triggerTime) {
+                            matchedRun = runs[idx];
+                            break;
+                        }
+                    }
 
-                        if (latestRun.status === "completed") {
-                            if (latestRun.conclusion === "success") {
+                    if (matchedRun) {
+                        runId = matchedRun.id;
+                        var progressVal = Math.min(90, 55 + Math.floor(attempt * 1.2));
+                        setBuildProgress(progressVal, "Status Server: " + matchedRun.status.toUpperCase());
+
+                        if (matchedRun.status === "completed") {
+                            if (matchedRun.conclusion === "success") {
                                 appendTerminalLog("Kompilasi Gradle berhasil 100%! Mengambil file .APK...", "text-emerald-400");
                                 setBuildProgress(95, "Mengunduh File .APK Asli...");
                                 break;
                             } else {
-                                throw new Error("Kompilasi Gradle di GitHub gagal (" + latestRun.conclusion + "). Pastikan build-apk.yml sudah diperbarui.");
+                                var stepDetail = await fetchFailedStepDetail(owner, repo, runId, headers);
+                                throw new Error((stepDetail ? stepDetail + " — " : "") + "Status GitHub: " + matchedRun.conclusion + " (Run #" + matchedRun.run_number + ").");
                             }
                         }
                     }
@@ -1035,7 +1062,6 @@
                         sourceType: currentSourceType.toUpperCase(),
                         iconDataUrl: processedIconDataUrl,
                         downloadFilename: downloadFilename,
-                        // Simpan bundledHtml hanya untuk mode standalone agar tidak membebani kuota localStorage pada mode GitHub
                         bundledHtml: settings.buildMode === "standalone" ? htmlBundleContent : "",
                         createdAt: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
                     });
@@ -1056,7 +1082,7 @@
                     resetBuildButton();
                     consoleCard.classList.add("hidden");
                     var errorDetail = (err && err.message) ? err.message : String(err);
-                    recordFailedBuild("GitHub Compiler Error: " + errorDetail, appName, appVersion);
+                    recordFailedBuild(errorDetail, appName, appVersion);
                     showToast("Gagal: " + errorDetail, "error");
                     currentHistoryFilter = "all";
                     syncFilterButtonsUI("all");
@@ -1243,9 +1269,6 @@
                     "          java-version: '17'",
                     "          distribution: 'temurin'",
                     "",
-                    "      - name: Setup Android SDK",
-                    "        uses: android-actions/setup-android@v3",
-                    "",
                     "      - name: Parse Staging Payload & Generate Capacitor Android Project",
                     "        env:",
                     "          BUILD_TAG: ${{ github.event.inputs.build_tag }}",
@@ -1304,6 +1327,7 @@
                     "          git config user.email \"bot@apkforge.local\"",
                     "          git add -A",
                     "          git commit -m \"Cleanup staging ${BUILD_TAG}\" || true",
+                    "          git pull --rebase || true",
                     "          git push || true",
                     "",
                     "      - name: Upload Compiled APK Artifact",
