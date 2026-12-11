@@ -1,0 +1,7 @@
+{
+  "appName": "APK Forge",
+  "packageId": "com.apkforge.apkforge",
+  "version": "1.0.0",
+  "fullscreen": false,
+  "orientation": "default"
+}
