@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>APK Forge Studio — Android Package Compiler</title>
+    <title>APEX APK Studio — Next-Gen Android Compiler</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -18,11 +18,11 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        obsidian: '#0B0F19',
-                        surface: '#131A2A',
-                        surfaceLight: '#1A2338',
-                        accent: '#6366F1',
-                        accentHover: '#4F46E5',
+                        obsidian: '#050811',
+                        card: '#0D1322',
+                        cardElevated: '#131C31',
+                        brand: '#6366F1',
+                        brandGlow: '#8B5CF6',
                     }
                 }
             }
@@ -30,232 +30,283 @@
     </script>
     <style>
         body {
-            background-color: #0B0F19;
+            background-color: #050811;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(99, 102, 241, 0.22), transparent),
+                radial-gradient(circle at 90% 35%, rgba(139, 92, 246, 0.10), transparent 45%);
             color: #F8FAFC;
             -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
         }
-        .glass-panel {
-            background: rgba(19, 26, 42, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+        .surface-card {
+            background: rgba(13, 19, 34, 0.82);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.65);
         }
-        .glass-input {
-            background: rgba(11, 15, 25, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            transition: all 0.2s ease;
+        .floating-nav-pill {
+            background: rgba(11, 16, 29, 0.90);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            box-shadow: 0 20px 45px -8px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(99, 102, 241, 0.15);
         }
-        .glass-input:focus {
+        .field-input {
+            background: rgba(5, 8, 17, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .field-input:focus {
             border-color: #6366F1;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
             outline: none;
         }
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: #0B0F19; }
-        ::-webkit-scrollbar-thumb { background: #26314A; border-radius: 9999px; }
-        .tab-panel { display: none; }
-        .tab-panel.active { display: block; animation: fadeIn 0.2s ease-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
+        .device-screen {
+            background:
+                radial-gradient(circle at 75% 20%, rgba(99, 102, 241, 0.32), transparent 55%),
+                radial-gradient(circle at 20% 85%, rgba(16, 185, 129, 0.16), transparent 50%),
+                linear-gradient(160deg, #121B33 0%, #090E1C 100%);
+        }
+        .tab-view { display: none; }
+        .tab-view.active {
+            display: block;
+            animation: viewEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes viewEnter {
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #24304A; border-radius: 9999px; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white pb-24">
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white pb-28">
 
-    <!-- Header -->
-    <header class="sticky top-0 z-30 glass-panel border-b border-white/10 px-4 py-3.5">
-        <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
-                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                        <polyline points="2 17 12 22 22 17"></polyline>
-                        <polyline points="2 12 12 17 22 12"></polyline>
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-[#050811]/85 backdrop-blur-xl border-b border-white/[0.06] px-4 py-3">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 ring-1 ring-white/20 shrink-0">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                        <path d="M2 17l10 5 10-5"></path>
+                        <path d="M2 12l10 5 10-5"></path>
                     </svg>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-base font-bold tracking-tight text-white">APK FORGE</h1>
-                        <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Engine v3.2</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-sm font-extrabold tracking-tight text-white truncate">APEX STUDIO</h1>
+                        <span class="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">ULTRA</span>
                     </div>
-                    <p class="text-xs text-slate-400">Android Package Compiler &amp; Wrapper</p>
+                    <p class="text-[11px] text-slate-400 truncate">Android Native APK Compiler</p>
                 </div>
             </div>
 
-            <div id="engineStatusPill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-white/10 text-xs shrink-0">
-                <span id="engineStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="engineStatusText" class="text-slate-300 font-medium">Siap Pakai</span>
-            </div>
+            <button type="button" id="headerCloudBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/95 border border-white/10 text-[11px] shrink-0 active:scale-95 transition-transform">
+                <span id="headerCloudDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="headerCloudLabel" class="text-slate-200 font-medium">Cek Cloud</span>
+            </button>
         </div>
     </header>
 
-    <!-- Notifikasi Banner -->
-    <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+    <!-- Toast Notification Stack -->
+    <div id="toastStack" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
-    <!-- Konten Utama -->
-    <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-5">
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-4">
 
-        <!-- ==================== TAB 1: STUDIO ==================== -->
-        <section id="panel-studio" class="tab-panel active space-y-5">
+        <!-- ==================== VIEW 1: STUDIO ==================== -->
+        <section id="view-studio" class="tab-view active space-y-4">
 
-            <!-- Pratinjau Ikon Aplikasi di Layar HP -->
-            <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <!-- Interactive Device Preview Card -->
+            <div class="surface-card rounded-3xl p-4 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-3 px-0.5">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
                             <line x1="12" y1="18" x2="12.01" y2="18"></line>
                         </svg>
-                        Pratinjau Layar Utama Android
+                        Pratinjau Layar Android
                     </span>
-                    <span id="previewVersionBadge" class="text-xs font-mono text-indigo-300 bg-indigo-500/15 px-2.5 py-0.5 rounded-full border border-indigo-500/25">v1.0.0</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full">Git Blob API</span>
+                        <span id="mockVersionPill" class="text-[10px] font-mono text-indigo-300 bg-indigo-500/15 border border-indigo-500/25 px-2 py-0.5 rounded-full">v1.0.0</span>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-4 bg-slate-950/70 rounded-xl p-4 border border-white/5">
-                    <div class="flex flex-col items-center justify-center w-24 shrink-0">
-                        <div id="launcherIconFrame" class="w-16 h-16 rounded-[18px] bg-gradient-to-br from-slate-800 to-slate-900 border border-white/15 shadow-xl flex items-center justify-center overflow-hidden">
-                            <svg id="defaultLauncherSvg" class="w-8 h-8 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="3" width="18" height="18" rx="4"></rect>
-                                <path d="M8 12h8"></path>
-                                <path d="M12 8v8"></path>
-                            </svg>
-                            <img id="previewIconImg" src="" alt="Ikon APK" class="w-full h-full object-cover hidden">
+                <div class="grid grid-cols-12 gap-3.5 items-center">
+                    <!-- Mini Android Launcher Frame -->
+                    <div class="col-span-5 device-screen rounded-2xl border border-white/15 p-2.5 flex flex-col justify-between aspect-[4/4.4] shadow-inner">
+                        <div class="flex items-center justify-between text-[9px] font-mono text-slate-300/90 px-1">
+                            <span id="liveDeviceClock">09:41</span>
+                            <div class="flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                <span>5G</span>
+                            </div>
                         </div>
-                        <span id="previewAppName" class="mt-2 text-[11px] font-medium text-slate-200 text-center truncate w-full">Aplikasi Baru</span>
+
+                        <div class="flex flex-col items-center justify-center my-auto">
+                            <div class="w-14 h-14 rounded-[16px] bg-slate-900/90 border border-white/20 shadow-xl flex items-center justify-center overflow-hidden">
+                                <svg id="mockDefaultIcon" class="w-7 h-7 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                                </svg>
+                                <img id="mockCustomIcon" src="" alt="Ikon Aplikasi" class="w-full h-full object-cover hidden">
+                            </div>
+                            <span id="mockAppLabel" class="mt-2 text-[10px] font-semibold text-white text-center truncate w-full px-1 drop-shadow">Aplikasi Baru</span>
+                        </div>
+
+                        <div class="mx-auto w-4/5 h-2 rounded-full bg-white/15 backdrop-blur-md"></div>
                     </div>
 
-                    <div class="flex-1 min-w-0 border-l border-white/10 pl-4 space-y-1.5">
-                        <div class="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
-                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            </svg>
-                            <span>Validasi Keamanan 4 Lapis Aktif</span>
+                    <!-- Package Metadata Telemetry -->
+                    <div class="col-span-7 space-y-2">
+                        <div class="bg-slate-950/75 rounded-xl p-2.5 border border-white/[0.06]">
+                            <span class="text-[9px] uppercase tracking-wider text-slate-500 block">Android Package ID</span>
+                            <p id="mockPkgText" class="text-xs font-mono text-indigo-300 truncate mt-0.5">com.apex.aplikasibaru</p>
                         </div>
-                        <p id="previewPackageText" class="text-xs font-mono text-slate-400 truncate">com.apkforge.aplikasibaru</p>
-                        <p id="previewSourceSummary" class="text-xs text-slate-400 truncate">Sumber: Link Web (HTTPS)</p>
+                        <div class="bg-slate-950/75 rounded-xl p-2.5 border border-white/[0.06]">
+                            <span class="text-[9px] uppercase tracking-wider text-slate-500 block">Sumber &amp; Ukuran Payload</span>
+                            <p id="mockSourceInfo" class="text-xs text-slate-200 truncate mt-0.5">Link Web (HTTPS)</p>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 px-1 pt-0.5">
+                            <span>Target SDK 34</span>
+                            <span class="font-mono text-emerald-400">Signed Debug APK</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Langkah 1: Sumber Konten -->
-            <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <!-- Step 1: Source Input -->
+            <div class="surface-card rounded-3xl p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-semibold text-white">1. Pilih Sumber Paket APK</h2>
-                    <span class="text-xs text-slate-400">Wajib diisi</span>
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold flex items-center justify-center">1</span>
+                        <h2 class="text-sm font-bold text-white">Sumber Proyek</h2>
+                    </div>
+                    <span class="text-[11px] text-slate-400">Pilih metode input</span>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2 p-1.5 rounded-xl bg-slate-950/90 border border-white/10">
-                    <button type="button" id="srcBtn-link" class="src-btn flex items-center justify-center gap-2 py-2.5 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md transition-all">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-950/95 border border-white/[0.08]">
+                    <button type="button" id="modeBtn-link" class="mode-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-md transition-all">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
                             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                         </svg>
                         <span>Link Web</span>
                     </button>
-                    <button type="button" id="srcBtn-html" class="src-btn flex items-center justify-center gap-2 py-2.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="button" id="modeBtn-html" class="mode-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="16 18 22 12 16 6"></polyline>
                             <polyline points="8 6 2 12 8 18"></polyline>
                         </svg>
                         <span>Kode HTML</span>
                     </button>
-                    <button type="button" id="srcBtn-file" class="src-btn flex items-center justify-center gap-2 py-2.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="button" id="modeBtn-file" class="mode-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                         </svg>
-                        <span>File Proyek</span>
+                        <span>File HTML</span>
                     </button>
                 </div>
 
-                <!-- Input A: Link -->
-                <div id="inputArea-link" class="space-y-2">
-                    <label for="sourceUrlInput" class="block text-xs font-medium text-slate-300">Alamat URL Aplikasi Web (Chrome / Web App)</label>
-                    <input type="url" id="sourceUrlInput" placeholder="https://contoh-aplikasi-kamu.web.app" class="glass-input w-full rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500">
-                    <p class="text-[11px] text-slate-400">Sistem membungkus URL dalam mode layar penuh tanpa bilah browser.</p>
+                <!-- Link Panel -->
+                <div id="pane-link" class="space-y-1.5">
+                    <label for="urlInput" class="block text-xs font-medium text-slate-300">URL Website / Web App</label>
+                    <input type="url" id="urlInput" placeholder="https://aplikasi-kamu.web.app" class="field-input w-full rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500">
+                    <p class="text-[11px] text-slate-400">Membuka URL secara layar penuh di dalam aplikasi Android native.</p>
                 </div>
 
-                <!-- Input B: HTML -->
-                <div id="inputArea-html" class="hidden space-y-2">
+                <!-- HTML Panel -->
+                <div id="pane-html" class="hidden space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <label for="sourceHtmlInput" class="block text-xs font-medium text-slate-300">Tempel Kode HTML / CSS / JS Lengkap</label>
-                        <button type="button" id="insertSampleHtmlBtn" class="text-[11px] text-indigo-400 hover:text-indigo-300 underline">Isi Contoh Kode</button>
+                        <label for="htmlEditorInput" class="block text-xs font-medium text-slate-300">Tempel Kode HTML Lengkap</label>
+                        <button type="button" id="fillDemoHtmlBtn" class="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium">Isi Template Contoh</button>
                     </div>
-                    <textarea id="sourceHtmlInput" rows="5" placeholder="<!DOCTYPE html><html>...</html>" class="glass-input w-full rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600"></textarea>
+                    <textarea id="htmlEditorInput" rows="5" placeholder="<!DOCTYPE html><html>...</html>" class="field-input w-full rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600"></textarea>
                 </div>
 
-                <!-- Input C: File -->
-                <div id="inputArea-file" class="hidden space-y-2">
-                    <label class="block text-xs font-medium text-slate-300">Unggah File HTML (.html) dari Perangkat</label>
-                    <label for="sourceFileInput" class="flex flex-col items-center justify-center border-2 border-dashed border-white/15 hover:border-indigo-500/60 rounded-xl p-5 cursor-pointer bg-slate-950/50 transition-all">
-                        <svg class="w-8 h-8 text-indigo-400 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="17 8 12 3 7 8"></polyline>
-                            <line x1="12" y1="3" x2="12" y2="15"></line>
-                        </svg>
-                        <span id="uploadedFileLabel" class="text-xs font-medium text-slate-200 text-center">Ketuk untuk memilih file proyek dari HP</span>
-                        <span class="text-[11px] text-slate-500 mt-1">Maksimal 15 MB (.html, .htm)</span>
-                        <input type="file" id="sourceFileInput" accept=".html,.htm" class="hidden">
+                <!-- File Panel -->
+                <div id="pane-file" class="hidden space-y-1.5">
+                    <label class="block text-xs font-medium text-slate-300">Pilih File HTML (.html / .htm) dari Penyimpanan HP</label>
+                    <label for="projectFilePicker" class="flex items-center gap-3.5 border border-dashed border-white/20 hover:border-indigo-500/70 rounded-2xl p-4 cursor-pointer bg-slate-950/70 transition-all">
+                        <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p id="pickedFileTitle" class="text-xs font-semibold text-slate-200 truncate">Ketuk untuk pilih file dari HP</p>
+                            <p id="pickedFileSub" class="text-[11px] text-slate-500 mt-0.5">Mendukung file besar hingga 25 MB via Git Blob API</p>
+                        </div>
+                        <input type="file" id="projectFilePicker" accept=".html,.htm" class="hidden">
                     </label>
                 </div>
             </div>
 
-            <!-- Langkah 2: Identitas APK -->
-            <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <!-- Step 2: Identity & Icon -->
+            <div class="surface-card rounded-3xl p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-semibold text-white">2. Identitas &amp; Ikon APK</h2>
-                    <span class="text-xs text-slate-400">Wajib diisi</span>
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold flex items-center justify-center">2</span>
+                        <h2 class="text-sm font-bold text-white">Identitas &amp; Ikon Aplikasi</h2>
+                    </div>
+                    <span class="text-[11px] text-slate-400">Wajib lengkap</span>
                 </div>
 
-                <div class="flex items-center gap-4">
-                    <label for="appIconInput" class="relative w-20 h-20 rounded-2xl bg-slate-950 border border-white/15 hover:border-indigo-500 flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0 group transition-all">
-                        <img id="formIconPreview" src="" alt="Ikon" class="w-full h-full object-cover hidden">
-                        <div id="formIconPlaceholder" class="flex flex-col items-center text-center p-1">
-                            <svg class="w-6 h-6 text-indigo-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="flex items-center gap-3.5 bg-slate-950/60 p-3 rounded-2xl border border-white/[0.06]">
+                    <label for="iconFilePicker" class="relative w-16 h-16 rounded-2xl bg-slate-900 border border-white/15 hover:border-indigo-500 flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0 group transition-all">
+                        <img id="formIconThumb" src="" alt="Thumb" class="w-full h-full object-cover hidden">
+                        <div id="formIconEmpty" class="flex flex-col items-center text-center p-1">
+                            <svg class="w-5 h-5 text-indigo-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                                 <circle cx="8.5" cy="8.5" r="1.5"></circle>
                                 <polyline points="21 15 16 10 5 21"></polyline>
                             </svg>
-                            <span class="text-[10px] text-slate-400 mt-1">Pilih Foto</span>
+                            <span class="text-[9px] text-slate-400 mt-0.5 font-medium">Unggah</span>
                         </div>
-                        <input type="file" id="appIconInput" accept="image/*" class="hidden">
+                        <input type="file" id="iconFilePicker" accept="image/*" class="hidden">
                     </label>
 
-                    <div class="flex-1 space-y-1">
-                        <p class="text-xs font-medium text-slate-200">Ikon Aplikasi (Wajib)</p>
-                        <p class="text-[11px] text-slate-400 leading-relaxed">Otomatis disesuaikan menjadi standar Android <span class="text-indigo-300 font-mono">512x512 PNG</span> agar tidak ditolak saat instalasi.</p>
-                        <p id="iconStatusText" class="text-[11px] text-amber-400">Belum ada gambar dipilih</p>
+                    <div class="flex-1 min-w-0 space-y-0.5">
+                        <p class="text-xs font-semibold text-white">Foto Ikon Launcher</p>
+                        <p class="text-[11px] text-slate-400 leading-snug">Otomatis dikompres &amp; dipotong presisi <span class="text-indigo-300 font-mono">512x512 PNG</span>.</p>
+                        <p id="iconValidationLabel" class="text-[11px] text-amber-400 font-medium pt-0.5">Ketuk kotak di kiri untuk memilih foto</p>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label for="appNameInput" class="block text-xs font-medium text-slate-300 mb-1.5">Nama Aplikasi (Tampil di Layar HP)</label>
-                        <input type="text" id="appNameInput" placeholder="Contoh: ZENITH" maxlength="30" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+                <div class="grid grid-cols-12 gap-3">
+                    <div class="col-span-8">
+                        <label for="appNameField" class="block text-xs font-medium text-slate-300 mb-1">Nama Aplikasi</label>
+                        <input type="text" id="appNameField" placeholder="Contoh: APEX STUDIO" maxlength="30" class="field-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
                     </div>
-                    <div>
-                        <label for="appVersionInput" class="block text-xs font-medium text-slate-300 mb-1.5">Versi Aplikasi</label>
-                        <input type="text" id="appVersionInput" value="1.0.0" placeholder="1.0.0" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500">
+                    <div class="col-span-4">
+                        <label for="appVersionField" class="block text-xs font-medium text-slate-300 mb-1">Versi</label>
+                        <input type="text" id="appVersionField" value="1.0.0" placeholder="1.0.0" class="field-input w-full rounded-xl px-3 py-2.5 text-sm font-mono text-white text-center">
                     </div>
                 </div>
 
-                <div class="border-t border-white/10 pt-3">
-                    <button type="button" id="toggleAdvancedBtn" class="w-full flex items-center justify-between text-xs font-medium text-slate-400 hover:text-white py-1">
-                        <span>Opsi Lanjutan (Package ID &amp; Orientasi Layar)</span>
-                        <svg id="advancedChevron" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="border-t border-white/[0.07] pt-2.5">
+                    <button type="button" id="toggleAdvBtn" class="w-full flex items-center justify-between text-xs font-medium text-slate-400 hover:text-white py-1">
+                        <span>Pengaturan Lanjutan (Package ID &amp; Orientasi)</span>
+                        <svg id="advArrowIcon" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="6 9 12 15 18 9"></polyline>
                         </svg>
                     </button>
-                    <div id="advancedOptionsBox" class="hidden mt-3 space-y-3 bg-slate-950/60 p-3.5 rounded-xl border border-white/5">
+                    <div id="advSettingsDrawer" class="hidden mt-2.5 space-y-3 bg-slate-950/75 p-3.5 rounded-2xl border border-white/[0.06]">
                         <div>
-                            <label for="packageIdInput" class="block text-xs font-medium text-slate-300 mb-1">Package ID Unik Android</label>
-                            <input type="text" id="packageIdInput" value="com.apkforge.aplikasibaru" class="glass-input w-full rounded-lg px-3 py-2 text-xs font-mono text-indigo-300">
+                            <label for="pkgIdField" class="block text-xs font-medium text-slate-300 mb-1">Package ID Unik</label>
+                            <input type="text" id="pkgIdField" value="com.apex.aplikasibaru" class="field-input w-full rounded-xl px-3 py-2 text-xs font-mono text-indigo-300">
                         </div>
                         <div>
-                            <label for="orientationSelect" class="block text-xs font-medium text-slate-300 mb-1">Orientasi Layar</label>
-                            <select id="orientationSelect" class="glass-input w-full rounded-lg px-3 py-2 text-xs text-white">
-                                <option value="unspecified">Otomatis (Ikuti Sensor HP)</option>
+                            <label for="orientationField" class="block text-xs font-medium text-slate-300 mb-1">Orientasi Layar</label>
+                            <select id="orientationField" class="field-input w-full rounded-xl px-3 py-2 text-xs text-white">
+                                <option value="unspecified">Otomatis (Ikuti Sensor Perangkat)</option>
                                 <option value="portrait">Potret (Berdiri / Vertikal)</option>
                                 <option value="landscape">Lanskap (Miring / Horizontal)</option>
                             </select>
@@ -264,99 +315,95 @@
                 </div>
             </div>
 
-            <!-- Konsol Progres -->
-            <div id="buildConsoleCard" class="hidden glass-panel rounded-2xl p-4 sm:p-5 border border-indigo-500/40 space-y-3">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <svg id="buildSpinnerIcon" class="w-4 h-4 text-indigo-400 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
-                        </svg>
-                        <span id="buildPhaseTitle" class="text-xs font-semibold text-white">Memproses Paket APK...</span>
-                    </div>
-                    <span id="buildPercentText" class="text-xs font-mono text-indigo-300">0%</span>
-                </div>
-                <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-                    <div id="buildProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-                <div id="buildTerminalLog" class="bg-slate-950 rounded-xl p-3 font-mono text-[11px] text-slate-300 space-y-1 max-h-36 overflow-y-auto border border-white/5"></div>
-            </div>
-
-            <!-- Tombol Build -->
-            <button type="button" id="buildSubmitBtn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-semibold text-sm shadow-xl shadow-indigo-600/25 flex items-center justify-center gap-2.5 transition-all">
+            <!-- Primary Compile Button -->
+            <button type="button" id="startBuildBtn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-bold text-sm shadow-xl shadow-indigo-600/30 ring-1 ring-white/15 flex items-center justify-center gap-2.5 transition-all">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                     <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                     <line x1="12" y1="22.08" x2="12" y2="12"></line>
                 </svg>
-                <span>Proses &amp; Bungkus Jadi APK Sekarang</span>
+                <span>Bangun &amp; Kompilasi APK Sekarang</span>
             </button>
         </section>
 
-        <!-- ==================== TAB 2: RIWAYAT ==================== -->
-        <section id="panel-history" class="tab-panel space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- ==================== VIEW 2: RIWAYAT ==================== -->
+        <section id="view-history" class="tab-view space-y-4">
+            <div class="flex items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-base font-bold text-white">Riwayat Kompilasi APK</h2>
-                    <p class="text-xs text-slate-400">APK sukses dikunci permanen. Log error hanya dapat dihapus manual.</p>
+                    <h2 class="text-base font-bold text-white">Riwayat Build</h2>
+                    <p class="text-[11px] text-slate-400">Sukses dikunci permanen, error dihapus manual.</p>
                 </div>
 
-                <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-white/10 self-start">
-                    <button type="button" id="filterBtn-all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Semua</button>
-                    <button type="button" id="filterBtn-success" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white">Sukses</button>
-                    <button type="button" id="filterBtn-error" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white">Error</button>
+                <div class="flex items-center gap-1 bg-slate-950/90 p-1 rounded-xl border border-white/10 shrink-0">
+                    <button type="button" id="flt-all" class="flt-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white">Semua</button>
+                    <button type="button" id="flt-success" class="flt-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white">Sukses</button>
+                    <button type="button" id="flt-error" class="flt-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white">Error</button>
                 </div>
             </div>
 
-            <div class="glass-panel rounded-xl p-3 flex items-center gap-3 border border-emerald-500/20 bg-emerald-950/10">
-                <svg class="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                </svg>
-                <p class="text-[11px] text-slate-300 leading-relaxed">
-                    <strong class="text-emerald-400">Proteksi Arsip Aktif:</strong> Riwayat berstatus <em>Sukses</em> tidak memiliki opsi hapus untuk menjaga ketersediaan unduhan ulang.
+            <div class="surface-card rounded-2xl p-3 flex items-center gap-3 border border-emerald-500/20 bg-emerald-950/15">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <p class="text-[11px] text-slate-300 leading-snug">
+                    <strong class="text-emerald-400">Proteksi Arsip Aktif:</strong> Riwayat <em>Sukses</em> terkunci permanen agar selalu tersedia.
                 </p>
             </div>
 
-            <div id="historyListContainer" class="space-y-3"></div>
+            <div id="historyCardsContainer" class="space-y-3"></div>
         </section>
 
-        <!-- ==================== TAB 3: MESIN BUILD ==================== -->
-        <section id="panel-settings" class="tab-panel space-y-5">
-            <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
-                <div>
-                    <h2 class="text-base font-bold text-white">Pengaturan Mesin Build APK</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Hubungkan repository GitHub Actions kamu untuk menghasilkan file biner <span class="text-indigo-300 font-mono">.apk</span> Android asli.</p>
+        <!-- ==================== VIEW 3: MESIN CLOUD ==================== -->
+        <section id="view-cloud" class="tab-view space-y-4">
+            <div class="surface-card rounded-3xl p-4 sm:p-5 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Mesin Cloud GitHub</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Gunakan repository <span class="text-indigo-300 font-mono">apk-forge-builder</span> yang sudah ada.</p>
+                    </div>
+                    <button type="button" id="testConnectionBtn" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold shrink-0 transition-all">
+                        Uji Koneksi
+                    </button>
                 </div>
 
-                <div>
-                    <label for="buildModeSelect" class="block text-xs font-medium text-slate-300 mb-1.5">Mode Operasi Build</label>
-                    <select id="buildModeSelect" class="glass-input w-full rounded-xl px-3.5 py-3 text-xs font-medium text-white">
-                        <option value="github">GitHub Cloud Compiler (Menghasilkan File .APK Asli)</option>
-                        <option value="standalone">Mode Lokal Instan (Paket HTML Mandiri)</option>
-                    </select>
-                </div>
-
-                <div id="githubConfigFields" class="space-y-3.5 pt-2 border-t border-white/10">
+                <div class="space-y-3 pt-1">
                     <div>
-                        <label for="ghOwnerInput" class="block text-xs font-medium text-slate-300 mb-1">GitHub Username</label>
-                        <input type="text" id="ghOwnerInput" placeholder="Contoh: maiy477" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs font-mono text-white">
+                        <label for="cfgOwnerInput" class="block text-xs font-medium text-slate-300 mb-1">GitHub Username</label>
+                        <input type="text" id="cfgOwnerInput" placeholder="maiy477" class="field-input w-full rounded-xl px-3.5 py-2.5 text-xs font-mono text-white">
                     </div>
                     <div>
-                        <label for="ghRepoInput" class="block text-xs font-medium text-slate-300 mb-1">Nama Repository Builder</label>
-                        <input type="text" id="ghRepoInput" placeholder="apk-forge-builder" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs font-mono text-white">
+                        <label for="cfgRepoInput" class="block text-xs font-medium text-slate-300 mb-1">Nama Repository Builder</label>
+                        <input type="text" id="cfgRepoInput" placeholder="apk-forge-builder" class="field-input w-full rounded-xl px-3.5 py-2.5 text-xs font-mono text-white">
                     </div>
                     <div>
-                        <label for="ghTokenInput" class="block text-xs font-medium text-slate-300 mb-1">Personal Access Token (ghp_...)</label>
-                        <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs font-mono text-white">
-                        <p class="text-[11px] text-slate-400 mt-1">Disimpan tertutup hanya di perangkat lokal Anda.</p>
+                        <label for="cfgTokenInput" class="block text-xs font-medium text-slate-300 mb-1">Personal Access Token (ghp_...)</label>
+                        <input type="password" id="cfgTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="field-input w-full rounded-xl px-3.5 py-2.5 text-xs font-mono text-white">
                     </div>
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-                    <button type="button" id="saveSettingsBtn" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all">
+                <div id="connectionDiagnosticBox" class="hidden rounded-2xl p-3 text-xs font-mono border"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" id="saveCloudCfgBtn" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/20 transition-all">
                         Simpan Pengaturan
                     </button>
-                    <button type="button" id="downloadWorkflowBtn" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 text-xs font-medium transition-all">
+                    <button type="button" id="copyYamlBtn" class="py-3 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-200 text-xs font-medium transition-all">
+                        Salin Workflow YAML v2
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panduan Sinkronisasi Workflow YAML v2 -->
+            <div class="surface-card rounded-3xl p-4 sm:p-5 space-y-2.5 border border-indigo-500/20">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Pembaruan Workflow YAML v2 (Anti-Gagal File Besar)</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Mesin baru ini memakai <strong>Git Blob API</strong> agar file HTML besar (seperti aplikasi Studio ini sendiri) tidak pernah gagal saat dikirim. Pastikan file <code class="text-indigo-300">.github/workflows/build-apk.yml</code> di repo kamu memakai versi v2.
+                </p>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="downloadYamlFileBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-medium text-slate-200">
                         Unduh File build-apk.yml
                     </button>
                 </div>
@@ -365,11 +412,37 @@
 
     </main>
 
-    <!-- Dialog Konfirmasi Hapus Log Error -->
-    <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="glass-panel w-full max-w-sm rounded-2xl p-5 border border-rose-500/30 space-y-4">
+    <!-- Build Progress Bottom-Sheet Modal -->
+    <div id="compileModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+        <div class="surface-card w-full max-w-md rounded-3xl p-5 border border-indigo-500/40 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                        <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 id="modalStepTitle" class="text-xs font-bold text-white">Menginisialisasi Cloud Compiler...</h3>
+                        <p class="text-[10px] text-slate-400">Estimasi perakitan Gradle: 60 - 90 detik</p>
+                    </div>
+                </div>
+                <span id="modalPercentPill" class="text-xs font-mono font-bold text-indigo-300 bg-indigo-500/15 px-2.5 py-1 rounded-lg">0%</span>
+            </div>
+
+            <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-white/5">
+                <div id="modalProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div id="modalLogStream" class="bg-slate-950/95 rounded-2xl p-3.5 font-mono text-[11px] text-slate-300 space-y-1.5 max-h-44 overflow-y-auto border border-white/[0.06]"></div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Error Dialog -->
+    <div id="confirmDeleteDialog" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="surface-card w-full max-w-sm rounded-3xl p-5 border border-rose-500/35 space-y-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="3 6 5 6 21 6"></polyline>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -377,177 +450,204 @@
                 </div>
                 <div>
                     <h3 class="text-sm font-bold text-white">Hapus Log Error?</h3>
-                    <p class="text-xs text-slate-400">Tindakan penghapusan log gagal ini bersifat manual.</p>
+                    <p class="text-xs text-slate-400">Tindakan penghapusan manual.</p>
                 </div>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">Catatan error pembuatan <span id="deleteTargetName" class="font-semibold text-white"></span> akan dihapus dari daftar riwayat Anda.</p>
+            <p class="text-xs text-slate-300 leading-relaxed">Hapus log gagal untuk <span id="delItemName" class="font-semibold text-white"></span> dari daftar riwayat?</p>
             <div class="flex items-center gap-2.5 pt-1">
-                <button type="button" id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">Batal</button>
-                <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white">Ya, Hapus Log</button>
+                <button type="button" id="cancelDelModalBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">Batal</button>
+                <button type="button" id="confirmDelModalBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white">Hapus</button>
             </div>
         </div>
     </div>
 
-    <!-- Navigasi Bawah -->
-    <nav class="fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-white/10 px-2 py-2">
-        <div class="max-w-md mx-auto grid grid-cols-3 gap-1">
-            <button type="button" id="nav-studio" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-indigo-400 bg-indigo-500/15 transition-all">
-                <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                    <polyline points="2 17 12 22 22 17"></polyline>
-                    <polyline points="2 12 12 17 22 12"></polyline>
-                </svg>
-                <span class="text-[11px] font-semibold">Studio</span>
-            </button>
+    <!-- Floating Bottom Navigation Pill (Identitas Khas Aplikasi) -->
+    <div class="fixed bottom-4 inset-x-0 z-40 px-4 pointer-events-none">
+        <nav class="floating-nav-pill max-w-sm mx-auto rounded-full p-1.5 pointer-events-auto">
+            <div class="grid grid-cols-3 gap-1">
+                <button type="button" id="tabBtn-studio" class="tab-pill-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 transition-all">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                    <span class="text-xs font-semibold">Studio</span>
+                </button>
 
-            <button type="button" id="nav-history" class="nav-btn relative flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-white transition-all">
-                <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-                <span class="text-[11px] font-medium">Riwayat</span>
-                <span id="historyBadgeCount" class="hidden absolute top-1.5 right-6 min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-            </button>
+                <button type="button" id="tabBtn-history" class="tab-pill-btn relative flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-slate-400 hover:text-white transition-all">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span class="text-xs font-medium">Riwayat</span>
+                    <span id="navHistoryCount" class="hidden min-w-[16px] h-[16px] px-1 rounded-full bg-indigo-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+                </button>
 
-            <button type="button" id="nav-settings" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-white transition-all">
-                <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-                <span class="text-[11px] font-medium">Mesin Build</span>
-            </button>
-        </div>
-    </nav>
+                <button type="button" id="tabBtn-cloud" class="tab-pill-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-slate-400 hover:text-white transition-all">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span class="text-xs font-medium">Mesin</span>
+                </button>
+            </div>
+        </nav>
+    </div>
 
     <script>
         (function () {
             "use strict";
 
-            var STORAGE_HISTORY_KEY = "apk_forge_history_v3";
-            var STORAGE_SETTINGS_KEY = "apk_forge_settings_v3";
-            var memoryStore = {};
+            // Reuse existing saved GitHub credentials seamlessly while keeping ultra-slim history
+            var KEY_HISTORY = "apex_apk_history_v1";
+            var KEY_SETTINGS = "apk_forge_settings_v3";
+            var ramCache = {};
 
-            function safeGetItem(key) {
+            function readStore(k) {
                 try {
-                    return window.localStorage.getItem(key);
+                    var v = window.localStorage.getItem(k);
+                    if (v !== null) {
+                        ramCache[k] = v;
+                        return v;
+                    }
+                } catch (e) {}
+                return ramCache[k] || null;
+            }
+
+            function writeStore(k, v) {
+                ramCache[k] = v;
+                try {
+                    window.localStorage.setItem(k, v);
                 } catch (e) {
-                    return memoryStore[key] || null;
+                    if (k === KEY_HISTORY) {
+                        try {
+                            var list = JSON.parse(v).slice(0, 25);
+                            var trimmed = JSON.stringify(list);
+                            ramCache[k] = trimmed;
+                            window.localStorage.setItem(k, trimmed);
+                        } catch (err) {}
+                    }
                 }
             }
 
-            function safeSetItem(key, val) {
-                memoryStore[key] = val;
-                try {
-                    window.localStorage.setItem(key, val);
-                } catch (e) {}
-            }
+            var activeMode = "link";
+            var iconBase64Url = "";
+            var loadedFileHtml = "";
+            var loadedFileName = "";
+            var historyFilter = "all";
+            var deleteTargetId = null;
+            var compiling = false;
 
-            var currentSourceType = "link";
-            var processedIconDataUrl = "";
-            var uploadedFileContent = "";
-            var uploadedFileName = "";
-            var currentHistoryFilter = "all";
-            var pendingDeleteId = null;
-            var isBuilding = false;
-
-            function byId(id) {
+            function el(id) {
                 return document.getElementById(id);
             }
 
-            function showToast(message, type) {
-                var container = byId("toastContainer");
-                if (!container) return;
-                var toast = document.createElement("div");
-                var borderClass = type === "error" ? "border-rose-500/50 text-rose-200" : (type === "success" ? "border-emerald-500/50 text-emerald-200" : "border-indigo-500/50 text-slate-200");
-                toast.className = "glass-panel rounded-xl px-4 py-3 text-xs font-medium shadow-2xl border " + borderClass + " transition-all duration-300";
-                toast.textContent = message;
-                container.appendChild(toast);
+            function notify(msg, level) {
+                var stack = el("toastStack");
+                if (!stack) return;
+                var card = document.createElement("div");
+                var style = level === "error"
+                    ? "border-rose-500/60 text-rose-200"
+                    : (level === "success" ? "border-emerald-500/60 text-emerald-200" : "border-indigo-500/60 text-slate-200");
+                card.className = "surface-card rounded-2xl px-4 py-3 text-xs font-medium shadow-2xl border " + style + " transition-opacity duration-300";
+                card.textContent = msg;
+                stack.appendChild(card);
                 setTimeout(function () {
-                    toast.style.opacity = "0";
+                    card.style.opacity = "0";
                     setTimeout(function () {
-                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                        if (card.parentNode) card.parentNode.removeChild(card);
                     }, 300);
-                }, 3500);
+                }, 4000);
             }
 
-            function switchTab(tabName) {
-                var panels = document.querySelectorAll(".tab-panel");
-                for (var i = 0; i < panels.length; i++) {
-                    panels[i].classList.remove("active");
+            function activateView(viewName) {
+                var views = document.querySelectorAll(".tab-view");
+                for (var i = 0; i < views.length; i++) {
+                    views[i].classList.remove("active");
                 }
-                var targetPanel = byId("panel-" + tabName);
-                if (targetPanel) targetPanel.classList.add("active");
+                var target = el("view-" + viewName);
+                if (target) target.classList.add("active");
 
-                var navButtons = document.querySelectorAll(".nav-btn");
-                for (var j = 0; j < navButtons.length; j++) {
-                    navButtons[j].classList.remove("text-indigo-400", "bg-indigo-500/15");
-                    navButtons[j].classList.add("text-slate-400");
+                var btns = document.querySelectorAll(".tab-pill-btn");
+                for (var j = 0; j < btns.length; j++) {
+                    btns[j].classList.remove("bg-indigo-600", "text-white", "shadow-lg", "shadow-indigo-600/30");
+                    btns[j].classList.add("text-slate-400");
+                    var sp = btns[j].querySelector("span");
+                    if (sp) {
+                        sp.classList.remove("font-semibold");
+                        sp.classList.add("font-medium");
+                    }
                 }
-                var activeNav = byId("nav-" + tabName);
-                if (activeNav) {
-                    activeNav.classList.remove("text-slate-400");
-                    activeNav.classList.add("text-indigo-400", "bg-indigo-500/15");
+                var activeBtn = el("tabBtn-" + viewName);
+                if (activeBtn) {
+                    activeBtn.classList.remove("text-slate-400");
+                    activeBtn.classList.add("bg-indigo-600", "text-white", "shadow-lg", "shadow-indigo-600/30");
+                    var activeSp = activeBtn.querySelector("span");
+                    if (activeSp) {
+                        activeSp.classList.remove("font-medium");
+                        activeSp.classList.add("font-semibold");
+                    }
                 }
-
-                if (tabName === "history") {
-                    renderHistoryList();
+                if (viewName === "history") {
+                    drawHistory();
                 }
             }
 
-            function setSourceType(type) {
-                currentSourceType = type;
-                var types = ["link", "html", "file"];
-                for (var i = 0; i < types.length; i++) {
-                    var t = types[i];
-                    var btn = byId("srcBtn-" + t);
-                    var area = byId("inputArea-" + t);
+            function selectInputMode(mode) {
+                activeMode = mode;
+                var list = ["link", "html", "file"];
+                for (var i = 0; i < list.length; i++) {
+                    var m = list[i];
+                    var btn = el("modeBtn-" + m);
+                    var pane = el("pane-" + m);
                     if (btn) {
-                        if (t === type) {
-                            btn.className = "src-btn flex items-center justify-center gap-2 py-2.5 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md transition-all";
-                        } else {
-                            btn.className = "src-btn flex items-center justify-center gap-2 py-2.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all";
-                        }
+                        btn.className = (m === mode)
+                            ? "mode-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-md transition-all"
+                            : "mode-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all";
                     }
-                    if (area) {
-                        if (t === type) {
-                            area.classList.remove("hidden");
-                        } else {
-                            area.classList.add("hidden");
-                        }
+                    if (pane) {
+                        if (m === mode) pane.classList.remove("hidden");
+                        else pane.classList.add("hidden");
                     }
                 }
-                updateLivePreview();
+                refreshMockup();
             }
 
-            function updateLivePreview() {
-                var rawName = byId("appNameInput").value.trim();
-                var appName = rawName || "Aplikasi Baru";
-                var version = byId("appVersionInput").value.trim() || "1.0.0";
+            function refreshMockup() {
+                var raw = el("appNameField").value.trim();
+                var name = raw || "Aplikasi Baru";
+                var ver = el("appVersionField").value.trim() || "1.0.0";
 
-                byId("previewAppName").textContent = appName;
-                byId("previewVersionBadge").textContent = "v" + version;
+                el("mockAppLabel").textContent = name;
+                el("mockVersionPill").textContent = "v" + ver;
 
-                var cleanPkg = appName.toLowerCase().replace(/[^a-z0-9]/g, "") || "aplikasibaru";
-                var pkgId = "com.apkforge." + cleanPkg;
-                byId("packageIdInput").value = pkgId;
-                byId("previewPackageText").textContent = pkgId;
+                var slug = name.toLowerCase().replace(/[^a-z0-9]/g, "") || "aplikasibaru";
+                var pkg = "com.apex." + slug;
+                el("pkgIdField").value = pkg;
+                el("mockPkgText").textContent = pkg;
 
-                var summaryMap = {
-                    link: "Sumber: Link Web (HTTPS)",
-                    html: "Sumber: Kode HTML Langsung",
-                    file: uploadedFileName ? "Sumber File: " + uploadedFileName : "Sumber: File Proyek (.html)"
-                };
-                byId("previewSourceSummary").textContent = summaryMap[currentSourceType];
+                if (activeMode === "link") {
+                    el("mockSourceInfo").textContent = "Link Web (HTTPS)";
+                } else if (activeMode === "html") {
+                    var kbHtml = Math.max(1, Math.round((el("htmlEditorInput").value.length || 0) / 1024));
+                    el("mockSourceInfo").textContent = "Kode HTML (~" + kbHtml + " KB)";
+                } else {
+                    if (loadedFileName) {
+                        var kbFile = Math.max(1, Math.round((loadedFileHtml.length || 0) / 1024));
+                        el("mockSourceInfo").textContent = loadedFileName + " (" + kbFile + " KB)";
+                    } else {
+                        el("mockSourceInfo").textContent = "File HTML (.html)";
+                    }
+                }
             }
 
-            function handleIconUpload(event) {
-                var file = event.target.files && event.target.files[0];
+            function onIconPicked(evt) {
+                var file = evt.target.files && evt.target.files[0];
                 if (!file) return;
                 if (!file.type.startsWith("image/")) {
-                    showToast("Format ikon harus berupa gambar (PNG/JPG).", "error");
+                    notify("File ikon harus berupa gambar PNG atau JPG.", "error");
                     return;
                 }
-
                 var reader = new FileReader();
                 reader.onload = function (e) {
                     var img = new Image();
@@ -556,158 +656,266 @@
                         canvas.width = 512;
                         canvas.height = 512;
                         var ctx = canvas.getContext("2d");
-                        var minSide = Math.min(img.width, img.height);
-                        var sx = (img.width - minSide) / 2;
-                        var sy = (img.height - minSide) / 2;
-                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 512, 512);
+                        var side = Math.min(img.width, img.height);
+                        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
+                        iconBase64Url = canvas.toDataURL("image/png");
 
-                        processedIconDataUrl = canvas.toDataURL("image/png");
+                        var mockImg = el("mockCustomIcon");
+                        mockImg.src = iconBase64Url;
+                        mockImg.classList.remove("hidden");
+                        el("mockDefaultIcon").classList.add("hidden");
 
-                        var prevImg = byId("previewIconImg");
-                        prevImg.src = processedIconDataUrl;
-                        prevImg.classList.remove("hidden");
-                        byId("defaultLauncherSvg").classList.add("hidden");
+                        var thumbImg = el("formIconThumb");
+                        thumbImg.src = iconBase64Url;
+                        thumbImg.classList.remove("hidden");
+                        el("formIconEmpty").classList.add("hidden");
 
-                        var formImg = byId("formIconPreview");
-                        formImg.src = processedIconDataUrl;
-                        formImg.classList.remove("hidden");
-                        byId("formIconPlaceholder").classList.add("hidden");
-
-                        var statusTxt = byId("iconStatusText");
-                        statusTxt.textContent = "Tervalidasi: 512x512 PNG siap kompilasi";
-                        statusTxt.className = "text-[11px] text-emerald-400 font-medium";
+                        var lbl = el("iconValidationLabel");
+                        lbl.textContent = "Siap: 512x512 PNG tervalidasi";
+                        lbl.className = "text-[11px] text-emerald-400 font-medium pt-0.5";
                     };
                     img.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
             }
 
-            function handleProjectFileUpload(event) {
-                var file = event.target.files && event.target.files[0];
+            function onProjectFilePicked(evt) {
+                var file = evt.target.files && evt.target.files[0];
                 if (!file) return;
-                if (file.size > 15 * 1024 * 1024) {
-                    showToast("Ukuran file maksimal 15 MB.", "error");
+                if (file.size > 25 * 1024 * 1024) {
+                    notify("Ukuran file maksimal 25 MB.", "error");
                     return;
                 }
-                uploadedFileName = file.name;
+                loadedFileName = file.name;
                 var reader = new FileReader();
                 reader.onload = function (e) {
-                    uploadedFileContent = e.target.result;
-                    byId("uploadedFileLabel").textContent = "Terpilih: " + file.name;
-                    updateLivePreview();
-                    showToast("File proyek berhasil dimuat.", "success");
+                    loadedFileHtml = e.target.result;
+                    var kb = Math.max(1, Math.round(file.size / 1024));
+                    el("pickedFileTitle").textContent = file.name;
+                    el("pickedFileSub").textContent = "Terbaca sempurna (" + kb + " KB) — siap dikirim via Git Blob";
+                    refreshMockup();
+                    notify("File " + file.name + " berhasil dimuat.", "success");
                 };
                 reader.readAsText(file);
             }
 
-            function insertSampleHtml() {
-                var sample = [
-                    "<!DOCTYPE html>",
-                    "<html lang=\"id\">",
-                    "<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Aplikasi Saya</title>",
-                    "<style>body{margin:0;font-family:sans-serif;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center}button{padding:12px 24px;border-radius:12px;border:none;background:#6366f1;color:#fff;font-weight:bold;font-size:16px}</style>",
-                    "</head>",
-                    "<body><div><h1>Halo dari Aplikasi Android!</h1><p>Dibungkus 100% dengan APK Forge Studio.</p><button onclick=\"this.textContent='Berhasil Aktif!'\">Uji Tombol</button></div></body>",
-                    "</html>"
-                ].join("\n");
-                byId("sourceHtmlInput").value = sample;
-                showToast("Contoh kode HTML berhasil dimasukkan.", "info");
+            function logModalLine(text, tone) {
+                var stream = el("modalLogStream");
+                var row = document.createElement("div");
+                row.className = tone || "text-slate-300";
+                row.textContent = "> " + text;
+                stream.appendChild(row);
+                stream.scrollTop = stream.scrollHeight;
             }
 
-            function appendTerminalLog(text, colorClass) {
-                var logBox = byId("buildTerminalLog");
-                var line = document.createElement("div");
-                line.className = colorClass || "text-slate-300";
-                line.textContent = "> " + text;
-                logBox.appendChild(line);
-                logBox.scrollTop = logBox.scrollHeight;
+            function updateModalProgress(pct, title) {
+                el("modalProgressBar").style.width = pct + "%";
+                el("modalPercentPill").textContent = pct + "%";
+                if (title) el("modalStepTitle").textContent = title;
             }
 
-            function setBuildProgress(percent, phaseTitle) {
-                byId("buildProgressBar").style.width = percent + "%";
-                byId("buildPercentText").textContent = percent + "%";
-                if (phaseTitle) {
-                    byId("buildPhaseTitle").textContent = phaseTitle;
+            function strToBase64Utf8(str) {
+                var bytes = new TextEncoder().encode(str);
+                var chunkSize = 0x8000;
+                var parts = [];
+                for (var i = 0; i < bytes.length; i += chunkSize) {
+                    parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize)));
                 }
+                return btoa(parts.join(""));
             }
 
-            function resetBuildButton() {
-                var btn = byId("buildSubmitBtn");
-                btn.disabled = false;
-                btn.classList.remove("opacity-60", "cursor-not-allowed");
+            function makeFinalHtml(meta) {
+                if (meta.mode === "link") {
+                    var safeUrl = meta.source.replace(/"/g, "&quot;");
+                    return [
+                        "<!DOCTYPE html>",
+                        "<html lang=\"id\">",
+                        "<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\"><title>" + meta.name + "</title></head>",
+                        "<body style=\"margin:0;padding:0;background:#050811;\"><iframe src=\"" + safeUrl + "\" style=\"position:fixed;inset:0;width:100%;height:100%;border:none;\"></iframe></body>",
+                        "</html>"
+                    ].join("\n");
+                }
+                return meta.source;
             }
 
-            function getHistoryRecords() {
+            function getHistory() {
                 try {
-                    var raw = safeGetItem(STORAGE_HISTORY_KEY);
+                    var raw = readStore(KEY_HISTORY);
                     return raw ? JSON.parse(raw) : [];
                 } catch (e) {
                     return [];
                 }
             }
 
-            function saveHistoryRecords(records) {
-                safeSetItem(STORAGE_HISTORY_KEY, JSON.stringify(records));
-                updateHistoryBadge();
-            }
-
-            function updateHistoryBadge() {
-                var records = getHistoryRecords();
-                var badge = byId("historyBadgeCount");
-                if (records.length > 0) {
-                    badge.textContent = records.length;
+            function saveHistory(arr) {
+                writeStore(KEY_HISTORY, JSON.stringify(arr));
+                var badge = el("navHistoryCount");
+                if (arr.length > 0) {
+                    badge.textContent = arr.length;
                     badge.classList.remove("hidden");
                 } else {
                     badge.classList.add("hidden");
                 }
             }
 
-            function recordFailedBuild(reason, appName, version) {
-                var records = getHistoryRecords();
-                records.unshift({
-                    id: "err_" + Date.now(),
-                    status: "ERROR",
-                    appName: appName || "Proyek Tanpa Nama",
-                    version: version || "1.0.0",
-                    packageId: byId("packageIdInput").value || "com.apkforge.app",
-                    sourceType: currentSourceType.toUpperCase(),
-                    iconDataUrl: processedIconDataUrl,
-                    errorReason: reason,
-                    createdAt: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
-                });
-                saveHistoryRecords(records);
+            function addHistoryRecord(rec) {
+                var arr = getHistory();
+                arr.unshift(rec);
+                saveHistory(arr);
             }
 
-            function buildStandaloneHtmlBundle(meta) {
-                var bodyHtml = "";
-                if (meta.sourceType === "link") {
-                    var safeUrl = meta.sourceValue.replace(/"/g, "&quot;");
-                    bodyHtml = "<iframe src=\"" + safeUrl + "\" style=\"position:fixed;inset:0;width:100%;height:100%;border:none;margin:0;padding:0;\"></iframe>";
+            function readCloudConfig() {
+                try {
+                    var raw = readStore(KEY_SETTINGS);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        return {
+                            owner: (parsed.ghOwner || "").trim(),
+                            repo: (parsed.ghRepo || "apk-forge-builder").trim(),
+                            token: (parsed.ghToken || "").trim()
+                        };
+                    }
+                } catch (e) {}
+                return { owner: "", repo: "apk-forge-builder", token: "" };
+            }
+
+            function syncCloudForm() {
+                var cfg = readCloudConfig();
+                el("cfgOwnerInput").value = cfg.owner;
+                el("cfgRepoInput").value = cfg.repo;
+                el("cfgTokenInput").value = cfg.token;
+                var dot = el("headerCloudDot");
+                var lbl = el("headerCloudLabel");
+                if (cfg.owner && cfg.repo && cfg.token) {
+                    dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                    lbl.textContent = "Cloud Aktif";
                 } else {
-                    bodyHtml = meta.sourceValue;
+                    dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                    lbl.textContent = "Atur Token";
                 }
-
-                if (bodyHtml.indexOf("<html") !== -1) {
-                    return bodyHtml;
-                }
-
-                return [
-                    "<!DOCTYPE html>",
-                    "<html lang=\"id\">",
-                    "<head>",
-                    "<meta charset=\"UTF-8\">",
-                    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\">",
-                    "<title>" + meta.appName + "</title>",
-                    "<link rel=\"icon\" type=\"image/png\" href=\"" + meta.iconDataUrl + "\">",
-                    "</head>",
-                    "<body style=\"margin:0;padding:0;background:#0B0F19;\">",
-                    bodyHtml,
-                    "</body>",
-                    "</html>"
-                ].join("\n");
             }
 
-            function triggerBlobDownload(blob, filename) {
+            async function testGitHubConnection() {
+                var cfg = readCloudConfig();
+                var diag = el("connectionDiagnosticBox");
+                diag.classList.remove("hidden");
+                diag.className = "rounded-2xl p-3 text-xs font-mono border border-indigo-500/30 bg-indigo-950/30 text-indigo-200";
+                diag.textContent = "Memeriksa koneksi repository & workflow...";
+
+                if (!cfg.owner || !cfg.repo || !cfg.token) {
+                    diag.className = "rounded-2xl p-3 text-xs font-mono border border-rose-500/40 bg-rose-950/30 text-rose-300";
+                    diag.textContent = "Gagal: Lengkapi Username, Nama Repo, dan Token terlebih dahulu.";
+                    return;
+                }
+
+                try {
+                    var headers = {
+                        "Authorization": "Bearer " + cfg.token,
+                        "Accept": "application/vnd.github+json"
+                    };
+                    var repoRes = await fetch("https://api.github.com/repos/" + cfg.owner + "/" + cfg.repo, { headers: headers });
+                    if (!repoRes.ok) {
+                        throw new Error("Repository tidak ditemukan atau Token ditolak (HTTP " + repoRes.status + ").");
+                    }
+                    var wfRes = await fetch("https://api.github.com/repos/" + cfg.owner + "/" + cfg.repo + "/contents/.github/workflows/build-apk.yml", { headers: headers });
+                    if (!wfRes.ok) {
+                        throw new Error("File .github/workflows/build-apk.yml belum ada di repo.");
+                    }
+                    diag.className = "rounded-2xl p-3 text-xs font-mono border border-emerald-500/40 bg-emerald-950/30 text-emerald-300";
+                    diag.textContent = "Terhubung! Repo " + cfg.owner + "/" + cfg.repo + " & workflow siap digunakan.";
+                } catch (err) {
+                    diag.className = "rounded-2xl p-3 text-xs font-mono border border-rose-500/40 bg-rose-950/30 text-rose-300";
+                    diag.textContent = "Error: " + err.message;
+                }
+            }
+
+            async function getFailedStepInfo(owner, repo, runId, headers) {
+                try {
+                    var res = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/runs/" + runId + "/jobs", { headers: headers });
+                    if (!res.ok) return "";
+                    var data = await res.json();
+                    var jobs = data.jobs || [];
+                    for (var j = 0; j < jobs.length; j++) {
+                        var steps = jobs[j].steps || [];
+                        for (var s = 0; s < steps.length; s++) {
+                            if (steps[s].conclusion === "failure") {
+                                return "Gagal di tahap: '" + steps[s].name + "'";
+                            }
+                        }
+                    }
+                } catch (e) {}
+                return "";
+            }
+
+            // Upload payload via Git Data API (Blobs -> Tree -> Commit -> Ref) to bypass 1MB Contents API limit
+            async function pushPayloadViaGitBlob(owner, repo, stagingPath, jsonString, headers) {
+                var refRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/git/ref/heads/main", { headers: headers });
+                if (!refRes.ok) {
+                    throw new Error("Gagal membaca cabang main (HTTP " + refRes.status + "). Pastikan Token memiliki izin repo/contents.");
+                }
+                var refData = await refRes.json();
+                var latestCommitSha = refData.object.sha;
+
+                var commitRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/git/commits/" + latestCommitSha, { headers: headers });
+                var commitData = await commitRes.json();
+                var baseTreeSha = commitData.tree.sha;
+
+                var blobRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/git/blobs", {
+                    method: "POST",
+                    headers: headers,
+                    body: JSON.stringify({
+                        content: strToBase64Utf8(jsonString),
+                        encoding: "base64"
+                    })
+                });
+                if (!blobRes.ok) {
+                    throw new Error("Gagal membuat Git Blob untuk file proyek (HTTP " + blobRes.status + ").");
+                }
+                var blobData = await blobRes.json();
+
+                var treeRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/git/trees", {
+                    method: "POST",
+                    headers: headers,
+                    body: JSON.stringify({
+                        base_tree: baseTreeSha,
+                        tree: [{
+                            path: stagingPath,
+                            mode: "100644",
+                            type: "blob",
+                            sha: blobData.sha
+                        }]
+                    })
+                });
+                if (!treeRes.ok) {
+                    throw new Error("Gagal memperbarui Git Tree (HTTP " + treeRes.status + ").");
+                }
+                var treeData = await treeRes.json();
+
+                var newCommitRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/git/commits", {
+                    method: "POST",
+                    headers: headers,
+                    body: JSON.stringify({
+                        message: "APEX Build Staging: " + stagingPath,
+                        tree: treeData.sha,
+                        parents: [latestCommitSha]
+                    })
+                });
+                if (!newCommitRes.ok) {
+                    throw new Error("Gagal membuat commit staging (HTTP " + newCommitRes.status + ").");
+                }
+                var newCommitData = await newCommitRes.json();
+
+                var updateRefRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/git/refs/heads/main", {
+                    method: "PATCH",
+                    headers: headers,
+                    body: JSON.stringify({ sha: newCommitData.sha })
+                });
+                if (!updateRefRes.ok) {
+                    throw new Error("Gagal menyinkronkan commit ke cabang main (HTTP " + updateRefRes.status + ").");
+                }
+            }
+
+            function triggerDownload(blob, filename) {
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement("a");
                 a.href = url;
@@ -717,347 +925,239 @@
                 setTimeout(function () {
                     document.body.removeChild(a);
                     URL.revokeObjectURL(url);
-                }, 500);
+                }, 600);
             }
 
-            function utf8ToBase64(str) {
-                var bytes = new TextEncoder().encode(str);
-                var bin = "";
-                for (var i = 0; i < bytes.length; i++) {
-                    bin += String.fromCharCode(bytes[i]);
+            async function executeCompile() {
+                if (compiling) return;
+
+                var name = el("appNameField").value.trim();
+                var version = el("appVersionField").value.trim() || "1.0.0";
+                var pkgId = el("pkgIdField").value.trim() || "com.apex.app";
+                var orientation = el("orientationField").value;
+
+                if (!name) {
+                    notify("Nama Aplikasi wajib diisi!", "error");
+                    addHistoryRecord({
+                        id: "err_" + Date.now(),
+                        status: "ERROR",
+                        name: "Tanpa Nama",
+                        version: version,
+                        pkgId: pkgId,
+                        mode: activeMode.toUpperCase(),
+                        icon: iconBase64Url,
+                        reason: "Nama aplikasi kosong saat kompilasi dimulai.",
+                        time: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
+                    });
+                    return;
                 }
-                return btoa(bin);
-            }
 
-            async function runGitHubCloudBuild(meta, settings) {
-                var owner = settings.ghOwner.trim();
-                var repo = settings.ghRepo.trim();
-                var token = settings.ghToken.trim();
-                var buildTag = "build_" + Date.now();
+                if (!iconBase64Url) {
+                    notify("Foto Ikon wajib dipilih!", "error");
+                    addHistoryRecord({
+                        id: "err_" + Date.now(),
+                        status: "ERROR",
+                        name: name,
+                        version: version,
+                        pkgId: pkgId,
+                        mode: activeMode.toUpperCase(),
+                        icon: "",
+                        reason: "Ikon aplikasi belum diunggah.",
+                        time: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
+                    });
+                    return;
+                }
+
+                var source = "";
+                if (activeMode === "link") {
+                    source = el("urlInput").value.trim();
+                    if (!source || !/^https?:\/\//i.test(source)) {
+                        notify("Masukkan alamat URL valid diawali https://", "error");
+                        return;
+                    }
+                } else if (activeMode === "html") {
+                    source = el("htmlEditorInput").value.trim();
+                    if (!source) {
+                        notify("Editor kode HTML masih kosong.", "error");
+                        return;
+                    }
+                } else {
+                    source = loadedFileHtml;
+                    if (!source) {
+                        notify("Pilih file HTML terlebih dahulu.", "error");
+                        return;
+                    }
+                }
+
+                var cfg = readCloudConfig();
+                if (!cfg.owner || !cfg.repo || !cfg.token) {
+                    notify("Lengkapi konfigurasi GitHub di tab Mesin terlebih dahulu.", "error");
+                    activateView("cloud");
+                    return;
+                }
+
+                compiling = true;
+                var startBtn = el("startBuildBtn");
+                startBtn.disabled = true;
+                startBtn.classList.add("opacity-60");
+
+                var modal = el("compileModal");
+                el("modalLogStream").innerHTML = "";
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+                updateModalProgress(12, "Menyiapkan Paket Proyek...");
+                logModalLine("Mengemas proyek " + name + " v" + version + "...");
+
+                var buildTag = "apex_" + Date.now();
                 var stagingPath = ".apkforge-staging/" + buildTag + ".json";
-
                 var headers = {
-                    "Authorization": "Bearer " + token,
+                    "Authorization": "Bearer " + cfg.token,
                     "Accept": "application/vnd.github+json",
                     "Content-Type": "application/json"
                 };
 
-                appendTerminalLog("Mengunggah paket sumber ke staging GitHub...", "text-indigo-300");
-                setBuildProgress(25, "Mengirim Sumber ke Cloud...");
-
-                var fullHtml = buildStandaloneHtmlBundle(meta);
-                var iconRawBase64 = meta.iconDataUrl.split(",")[1] || "";
-                var payloadJson = JSON.stringify({
-                    app_name: meta.appName,
-                    app_version: meta.version,
-                    package_id: meta.packageId,
-                    orientation: meta.orientation,
-                    html_base64: utf8ToBase64(fullHtml),
-                    icon_base64: iconRawBase64
-                });
-
-                var putRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/contents/" + stagingPath, {
-                    method: "PUT",
-                    headers: headers,
-                    body: JSON.stringify({
-                        message: "Staging APK build " + buildTag,
-                        content: utf8ToBase64(payloadJson)
-                    })
-                });
-
-                if (!putRes.ok) {
-                    var putErr = await putRes.json().catch(function () { return {}; });
-                    throw new Error(putErr.message || "Gagal mengunggah ke repository GitHub (" + putRes.status + "). Periksa Token & Nama Repo.");
-                }
-
-                appendTerminalLog("Memicu mesin kompilasi Android Gradle di cloud...", "text-indigo-300");
-                setBuildProgress(40, "Memicu Workflow Gradle...");
-
-                var dispatchRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/workflows/build-apk.yml/dispatches", {
-                    method: "POST",
-                    headers: headers,
-                    body: JSON.stringify({
-                        ref: "main",
-                        inputs: { build_tag: buildTag }
-                    })
-                });
-
-                if (!dispatchRes.ok) {
-                    throw new Error("Workflow build-apk.yml tidak ditemukan atau cabang bukan 'main' (" + dispatchRes.status + ").");
-                }
-
-                appendTerminalLog("Menunggu server merakit & menandatangani .APK (sekitar 60-90 detik)...", "text-amber-300");
-                setBuildProgress(55, "Kompilasi Android Gradle Berjalan...");
-
-                var runId = null;
-                for (var attempt = 0; attempt < 45; attempt++) {
-                    await new Promise(function (r) { setTimeout(r, 4000); });
-                    var runsRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/runs?event=workflow_dispatch&per_page=5", {
-                        headers: headers
+                try {
+                    var finalHtml = makeFinalHtml({ mode: activeMode, source: source, name: name });
+                    var payload = JSON.stringify({
+                        app_name: name,
+                        app_version: version,
+                        package_id: pkgId,
+                        orientation: orientation,
+                        html_base64: strToBase64Utf8(finalHtml),
+                        icon_base64: iconBase64Url.split(",")[1] || ""
                     });
-                    if (!runsRes.ok) continue;
-                    var runsData = await runsRes.json();
-                    var runs = runsData.workflow_runs || [];
-                    if (runs.length > 0) {
-                        var latestRun = runs[0];
-                        runId = latestRun.id;
-                        var progressVal = Math.min(90, 55 + Math.floor(attempt * 1.2));
-                        setBuildProgress(progressVal, "Status Server: " + latestRun.status.toUpperCase());
 
-                        if (latestRun.status === "completed") {
-                            if (latestRun.conclusion === "success") {
-                                appendTerminalLog("Kompilasi Gradle berhasil 100%! Mengambil file .APK...", "text-emerald-400");
-                                setBuildProgress(95, "Mengunduh File .APK Asli...");
+                    updateModalProgress(28, "Mengunggah via Git Blob API...");
+                    logModalLine("Mengirim data ke GitHub Git Blob (" + Math.round(payload.length / 1024) + " KB)...", "text-indigo-300");
+                    await pushPayloadViaGitBlob(cfg.owner, cfg.repo, stagingPath, payload, headers);
+
+                    await new Promise(function (r) { setTimeout(r, 2000); });
+
+                    updateModalProgress(45, "Memicu Mesin Gradle Cloud...");
+                    logModalLine("Menjalankan workflow build-apk.yml...", "text-indigo-300");
+                    var triggerEpoch = Date.now() - 5000;
+                    var dispatchRes = await fetch("https://api.github.com/repos/" + cfg.owner + "/" + cfg.repo + "/actions/workflows/build-apk.yml/dispatches", {
+                        method: "POST",
+                        headers: headers,
+                        body: JSON.stringify({
+                            ref: "main",
+                            inputs: { build_tag: buildTag }
+                        })
+                    });
+                    if (!dispatchRes.ok) {
+                        throw new Error("Gagal memicu workflow build-apk.yml (HTTP " + dispatchRes.status + ").");
+                    }
+
+                    updateModalProgress(58, "Kompilasi Android Gradle...");
+                    logModalLine("Server GitHub sedang merakit file .APK...", "text-amber-300");
+
+                    var runId = null;
+                    for (var i = 0; i < 45; i++) {
+                        await new Promise(function (r) { setTimeout(r, 4000); });
+                        var runsRes = await fetch("https://api.github.com/repos/" + cfg.owner + "/" + cfg.repo + "/actions/runs?event=workflow_dispatch&per_page=5", { headers: headers });
+                        if (!runsRes.ok) continue;
+                        var runsJson = await runsRes.json();
+                        var runs = runsJson.workflow_runs || [];
+                        var currentRun = null;
+                        for (var rIdx = 0; rIdx < runs.length; rIdx++) {
+                            if (new Date(runs[rIdx].created_at).getTime() >= triggerEpoch) {
+                                currentRun = runs[rIdx];
                                 break;
-                            } else {
-                                throw new Error("Kompilasi Gradle di GitHub gagal (" + latestRun.conclusion + "). Pastikan build-apk.yml sudah diperbarui.");
+                            }
+                        }
+
+                        if (currentRun) {
+                            runId = currentRun.id;
+                            var pct = Math.min(92, 58 + Math.floor(i * 1.2));
+                            updateModalProgress(pct, "Gradle: " + currentRun.status.toUpperCase() + " (#" + currentRun.run_number + ")");
+
+                            if (currentRun.status === "completed") {
+                                if (currentRun.conclusion === "success") {
+                                    updateModalProgress(96, "Mengambil File .APK...");
+                                    logModalLine("Kompilasi selesai 100%! Mengunduh bundle APK...", "text-emerald-400");
+                                    break;
+                                } else {
+                                    var stepMsg = await getFailedStepInfo(cfg.owner, cfg.repo, runId, headers);
+                                    throw new Error((stepMsg ? stepMsg + " — " : "") + "Run #" + currentRun.run_number + " (" + currentRun.conclusion + ").");
+                                }
                             }
                         }
                     }
-                }
 
-                if (!runId) {
-                    throw new Error("Waktu tunggu kompilasi habis (timeout). Cek tab Actions di repository GitHub Anda.");
-                }
-
-                var artRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/actions/runs/" + runId + "/artifacts", {
-                    headers: headers
-                });
-                var artData = await artRes.json();
-                var artifacts = artData.artifacts || [];
-                if (artifacts.length === 0) {
-                    throw new Error("Artifact file .APK tidak ditemukan setelah kompilasi selesai.");
-                }
-
-                var zipRes = await fetch(artifacts[0].archive_download_url, {
-                    headers: { "Authorization": "Bearer " + token }
-                });
-                if (!zipRes.ok) {
-                    throw new Error("Gagal mengunduh file hasil kompilasi dari GitHub.");
-                }
-                var zipBlob = await zipRes.blob();
-                var safeSlug = meta.appName.toLowerCase().replace(/[^a-z0-9]/g, "-") || "aplikasi";
-                var outFilename = safeSlug + "-v" + meta.version + "-apk-bundle.zip";
-                triggerBlobDownload(zipBlob, outFilename);
-                return { filename: outFilename, isRealApkBundle: true };
-            }
-
-            async function initiateApkBuild() {
-                if (isBuilding) return;
-
-                var appName = byId("appNameInput").value.trim();
-                var appVersion = byId("appVersionInput").value.trim() || "1.0.0";
-                var packageId = byId("packageIdInput").value.trim() || "com.apkforge.app";
-                var orientation = byId("orientationSelect").value;
-                var consoleCard = byId("buildConsoleCard");
-                var logBox = byId("buildTerminalLog");
-
-                if (!appName) {
-                    showToast("Nama Aplikasi wajib diisi!", "error");
-                    recordFailedBuild("Nama aplikasi kosong saat memulai kompilasi.", "Tanpa Nama", appVersion);
-                    return;
-                }
-
-                if (!processedIconDataUrl) {
-                    showToast("Foto Ikon Aplikasi wajib dipilih!", "error");
-                    recordFailedBuild("Ikon aplikasi belum diunggah.", appName, appVersion);
-                    return;
-                }
-
-                var sourceValue = "";
-                if (currentSourceType === "link") {
-                    sourceValue = byId("sourceUrlInput").value.trim();
-                    if (!sourceValue || !/^https?:\/\//i.test(sourceValue)) {
-                        showToast("Masukkan alamat URL valid diawali https://", "error");
-                        recordFailedBuild("URL sumber tidak valid atau kosong.", appName, appVersion);
-                        return;
-                    }
-                } else if (currentSourceType === "html") {
-                    sourceValue = byId("sourceHtmlInput").value.trim();
-                    if (!sourceValue) {
-                        showToast("Kode HTML masih kosong!", "error");
-                        recordFailedBuild("Editor kode HTML kosong.", appName, appVersion);
-                        return;
-                    }
-                } else if (currentSourceType === "file") {
-                    sourceValue = uploadedFileContent;
-                    if (!sourceValue) {
-                        showToast("Pilih file HTML proyek terlebih dahulu!", "error");
-                        recordFailedBuild("Tidak ada file proyek yang diunggah.", appName, appVersion);
-                        return;
-                    }
-                }
-
-                isBuilding = true;
-                var btn = byId("buildSubmitBtn");
-                btn.disabled = true;
-                btn.classList.add("opacity-60", "cursor-not-allowed");
-
-                logBox.innerHTML = "";
-                consoleCard.classList.remove("hidden");
-                setBuildProgress(10, "Memvalidasi Input & Keamanan...");
-                appendTerminalLog("Inisialisasi proyek: " + appName + " (v" + appVersion + ")");
-
-                var meta = {
-                    appName: appName,
-                    version: appVersion,
-                    packageId: packageId,
-                    orientation: orientation,
-                    sourceType: currentSourceType,
-                    sourceValue: sourceValue,
-                    iconDataUrl: processedIconDataUrl
-                };
-
-                var settings = loadSettingsObject();
-                var downloadFilename = "";
-                var htmlBundleContent = buildStandaloneHtmlBundle(meta);
-
-                try {
-                    if (settings.buildMode === "github") {
-                        if (!settings.ghOwner || !settings.ghRepo || !settings.ghToken) {
-                            throw new Error("Konfigurasi GitHub belum lengkap. Isi Username, Repo, dan Token di tab Mesin Build.");
-                        }
-                        var ghResult = await runGitHubCloudBuild(meta, settings);
-                        downloadFilename = ghResult.filename;
-                    } else {
-                        await new Promise(function (r) { setTimeout(r, 500); });
-                        setBuildProgress(55, "Mengemas Paket Mandiri...");
-                        appendTerminalLog("Menyuntikkan ikon 512x512 PNG & konfigurasi layar...", "text-indigo-300");
-                        await new Promise(function (r) { setTimeout(r, 500); });
-                        setBuildProgress(90, "Menyelesaikan Bundling...");
-                        var safeSlug = appName.toLowerCase().replace(/[^a-z0-9]/g, "-") || "app";
-                        downloadFilename = safeSlug + "-v" + appVersion + ".html";
-                        var blob = new Blob([htmlBundleContent], { type: "text/html;charset=utf-8" });
-                        triggerBlobDownload(blob, downloadFilename);
+                    if (!runId) {
+                        throw new Error("Timeout menunggu respon server GitHub Actions.");
                     }
 
-                    setBuildProgress(100, "Kompilasi Selesai!");
-                    appendTerminalLog("Paket berhasil dibuat & diunduh: " + downloadFilename, "text-emerald-400");
+                    var artRes = await fetch("https://api.github.com/repos/" + cfg.owner + "/" + cfg.repo + "/actions/runs/" + runId + "/artifacts", { headers: headers });
+                    var artJson = await artRes.json();
+                    var artifacts = artJson.artifacts || [];
+                    if (artifacts.length === 0) {
+                        throw new Error("Artifact APK tidak ditemukan pada hasil build.");
+                    }
 
-                    var records = getHistoryRecords();
-                    records.unshift({
+                    var dlRes = await fetch(artifacts[0].archive_download_url, {
+                        headers: { "Authorization": "Bearer " + cfg.token }
+                    });
+                    if (!dlRes.ok) {
+                        throw new Error("Gagal mengunduh file ZIP hasil kompilasi.");
+                    }
+                    var zipBlob = await dlRes.blob();
+                    var safeName = name.toLowerCase().replace(/[^a-z0-9]/g, "-") || "app";
+                    var outFile = safeName + "-v" + version + "-android-apk.zip";
+                    triggerDownload(zipBlob, outFile);
+
+                    updateModalProgress(100, "Selesai & Terunduh!");
+                    addHistoryRecord({
                         id: "ok_" + Date.now(),
                         status: "SUCCESS",
-                        appName: appName,
-                        version: appVersion,
-                        packageId: packageId,
-                        sourceType: currentSourceType.toUpperCase(),
-                        iconDataUrl: processedIconDataUrl,
-                        downloadFilename: downloadFilename,
-                        bundledHtml: htmlBundleContent,
-                        createdAt: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
+                        name: name,
+                        version: version,
+                        pkgId: pkgId,
+                        mode: activeMode.toUpperCase(),
+                        icon: iconBase64Url,
+                        filename: outFile,
+                        time: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
                     });
-                    saveHistoryRecords(records);
 
-                    showToast("Berhasil! Paket APK sudah diunduh & dikunci di Riwayat.", "success");
-                    isBuilding = false;
-                    resetBuildButton();
+                    notify("Sukses! File APK berhasil dibuat & diunduh.", "success");
+                    compiling = false;
+                    startBtn.disabled = false;
+                    startBtn.classList.remove("opacity-60");
                     setTimeout(function () {
-                        consoleCard.classList.add("hidden");
-                        switchTab("history");
-                    }, 1200);
+                        modal.classList.add("hidden");
+                        modal.classList.remove("flex");
+                        historyFilter = "all";
+                        syncFilterPills("all");
+                        activateView("history");
+                    }, 1000);
 
                 } catch (err) {
-                    isBuilding = false;
-                    resetBuildButton();
-                    consoleCard.classList.add("hidden");
-                    recordFailedBuild("GitHub Compiler Error: " + err.message, appName, appVersion);
-                    showToast("Gagal: " + err.message, "error");
-                    switchTab("history");
+                    compiling = false;
+                    startBtn.disabled = false;
+                    startBtn.classList.remove("opacity-60");
+                    modal.classList.add("hidden");
+                    modal.classList.remove("flex");
+
+                    var errText = (err && err.message) ? err.message : String(err);
+                    addHistoryRecord({
+                        id: "err_" + Date.now(),
+                        status: "ERROR",
+                        name: name,
+                        version: version,
+                        pkgId: pkgId,
+                        mode: activeMode.toUpperCase(),
+                        icon: iconBase64Url,
+                        reason: errText,
+                        time: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
+                    });
+                    notify("Gagal: " + errText, "error");
+                    historyFilter = "all";
+                    syncFilterPills("all");
+                    activateView("history");
                 }
             }
 
-            function renderHistoryList() {
-                var container = byId("historyListContainer");
-                var records = getHistoryRecords();
-                var filtered = records.filter(function (item) {
-                    if (currentHistoryFilter === "success") return item.status === "SUCCESS";
-                    if (currentHistoryFilter === "error") return item.status === "ERROR";
-                    return true;
-                });
-
-                if (filtered.length === 0) {
-                    container.innerHTML = "<div class=\"glass-panel rounded-2xl p-8 text-center space-y-2\"><p class=\"text-sm font-medium text-slate-300\">Belum ada riwayat pada kategori ini</p><p class=\"text-xs text-slate-500\">Buat proyek baru di tab Studio untuk memulai.</p></div>";
-                    return;
-                }
-
-                container.innerHTML = "";
-                for (var i = 0; i < filtered.length; i++) {
-                    var item = filtered[i];
-                    var isSuccess = item.status === "SUCCESS";
-                    var card = document.createElement("div");
-                    card.className = "glass-panel rounded-2xl p-4 border-l-4 " + (isSuccess ? "border-l-emerald-500" : "border-l-rose-500") + " space-y-3";
-
-                    var iconHtml = item.iconDataUrl
-                        ? "<img src=\"" + item.iconDataUrl + "\" alt=\"Ikon\" class=\"w-full h-full object-cover\">"
-                        : "<svg class=\"w-6 h-6 text-slate-400\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"></rect></svg>";
-
-                    var headerHtml = [
-                        "<div class=\"flex items-start justify-between gap-3\">",
-                        "  <div class=\"flex items-center gap-3 min-w-0\">",
-                        "    <div class=\"w-12 h-12 rounded-xl bg-slate-900 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center\">" + iconHtml + "</div>",
-                        "    <div class=\"min-w-0\">",
-                        "      <div class=\"flex items-center gap-2\">",
-                        "        <h3 class=\"text-sm font-bold text-white truncate\">" + escapeHtml(item.appName) + "</h3>",
-                        "        <span class=\"text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300\">v" + escapeHtml(item.version) + "</span>",
-                        "      </div>",
-                        "      <p class=\"text-[11px] font-mono text-slate-400 truncate mt-0.5\">" + escapeHtml(item.packageId) + "</p>",
-                        "      <p class=\"text-[11px] text-slate-500 mt-0.5\">" + escapeHtml(item.createdAt) + " &bull; " + escapeHtml(item.sourceType) + "</p>",
-                        "    </div>",
-                        "  </div>",
-                        isSuccess
-                            ? "<span class=\"inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0\"><svg class=\"w-3 h-3\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"></rect><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path></svg>Permanen</span>"
-                            : "<button type=\"button\" data-del-id=\"" + item.id + "\" data-del-name=\"" + escapeHtml(item.appName) + "\" class=\"del-error-btn p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 shrink-0\" title=\"Hapus Log Error\"><svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"3 6 5 6 21 6\"></polyline><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"></path></svg></button>",
-                        "</div>"
-                    ].join("");
-
-                    var footerHtml = "";
-                    if (isSuccess) {
-                        footerHtml = [
-                            "<div class=\"pt-2 border-t border-white/5 flex items-center justify-between gap-2\">",
-                            "  <span class=\"text-[11px] text-slate-400 truncate\">" + escapeHtml(item.downloadFilename || "Paket siap") + "</span>",
-                            "  <button type=\"button\" data-redownload-id=\"" + item.id + "\" class=\"redownload-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0\">",
-                            "    <svg class=\"w-3.5 h-3.5\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><polyline points=\"7 10 12 15 17 10\"></polyline><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"></line></svg>",
-                            "    Unduh Ulang",
-                            "  </button>",
-                            "</div>"
-                        ].join("");
-                    } else {
-                        footerHtml = "<div class=\"p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/25 text-[11px] font-mono text-rose-300\">Penyebab: " + escapeHtml(item.errorReason || "Kesalahan tidak diketahui") + "</div>";
-                    }
-
-                    card.innerHTML = headerHtml + footerHtml;
-                    container.appendChild(card);
-                }
-
-                var delBtns = container.querySelectorAll(".del-error-btn");
-                for (var d = 0; d < delBtns.length; d++) {
-                    delBtns[d].addEventListener("click", function () {
-                        pendingDeleteId = this.getAttribute("data-del-id");
-                        byId("deleteTargetName").textContent = this.getAttribute("data-del-name");
-                        byId("deleteConfirmModal").classList.remove("hidden");
-                        byId("deleteConfirmModal").classList.add("flex");
-                    });
-                }
-
-                var redlBtns = container.querySelectorAll(".redownload-btn");
-                for (var r = 0; r < redlBtns.length; r++) {
-                    redlBtns[r].addEventListener("click", function () {
-                        var recId = this.getAttribute("data-redownload-id");
-                        var all = getHistoryRecords();
-                        for (var k = 0; k < all.length; k++) {
-                            if (all[k].id === recId && all[k].status === "SUCCESS") {
-                                var blob = new Blob([all[k].bundledHtml || ""], { type: "text/html;charset=utf-8" });
-                                triggerBlobDownload(blob, all[k].downloadFilename || (all[k].appName + ".html"));
-                                showToast("Mengunduh ulang arsip " + all[k].appName, "success");
-                                break;
-                            }
-                        }
-                    });
-                }
-            }
-
-            function escapeHtml(str) {
+            function esc(str) {
                 return String(str || "")
                     .replace(/&/g, "&amp;")
                     .replace(/</g, "&lt;")
@@ -1065,45 +1165,81 @@
                     .replace(/"/g, "&quot;");
             }
 
-            function loadSettingsObject() {
-                try {
-                    var raw = safeGetItem(STORAGE_SETTINGS_KEY);
-                    if (raw) return JSON.parse(raw);
-                } catch (e) {}
-                return {
-                    buildMode: "github",
-                    ghOwner: "",
-                    ghRepo: "apk-forge-builder",
-                    ghToken: ""
-                };
-            }
-
-            function applySettingsToForm() {
-                var s = loadSettingsObject();
-                byId("buildModeSelect").value = s.buildMode || "github";
-                byId("ghOwnerInput").value = s.ghOwner || "";
-                byId("ghRepoInput").value = s.ghRepo || "apk-forge-builder";
-                byId("ghTokenInput").value = s.ghToken || "";
-                updateHeaderEngineIndicator(s);
-            }
-
-            function updateHeaderEngineIndicator(s) {
-                var textEl = byId("engineStatusText");
-                var dotEl = byId("engineStatusDot");
-                if (s.buildMode === "github" && s.ghOwner && s.ghRepo && s.ghToken) {
-                    textEl.textContent = "Cloud GitHub Aktif";
-                    dotEl.className = "w-2 h-2 rounded-full bg-indigo-400 animate-pulse";
-                } else if (s.buildMode === "github") {
-                    textEl.textContent = "Perlu Token GitHub";
-                    dotEl.className = "w-2 h-2 rounded-full bg-amber-400";
-                } else {
-                    textEl.textContent = "Mode Instan Aktif";
-                    dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+            function syncFilterPills(active) {
+                var keys = ["all", "success", "error"];
+                for (var i = 0; i < keys.length; i++) {
+                    var b = el("flt-" + keys[i]);
+                    if (!b) continue;
+                    b.className = (keys[i] === active)
+                        ? "flt-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white"
+                        : "flt-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white";
                 }
             }
 
-            function downloadWorkflowYaml() {
-                var yaml = [
+            function drawHistory() {
+                var box = el("historyCardsContainer");
+                var items = getHistory().filter(function (it) {
+                    if (historyFilter === "success") return it.status === "SUCCESS";
+                    if (historyFilter === "error") return it.status === "ERROR";
+                    return true;
+                });
+
+                if (items.length === 0) {
+                    box.innerHTML = "<div class=\"surface-card rounded-3xl p-8 text-center space-y-1\"><p class=\"text-sm font-semibold text-slate-300\">Belum ada riwayat build</p><p class=\"text-xs text-slate-500\">Mulai kompilasi proyek baru di tab Studio.</p></div>";
+                    return;
+                }
+
+                box.innerHTML = "";
+                for (var i = 0; i < items.length; i++) {
+                    var it = items[i];
+                    var ok = it.status === "SUCCESS";
+                    var card = document.createElement("div");
+                    card.className = "surface-card rounded-3xl p-4 border-l-4 " + (ok ? "border-l-emerald-500" : "border-l-rose-500") + " space-y-3";
+
+                    var thumb = it.icon
+                        ? "<img src=\"" + it.icon + "\" alt=\"Icon\" class=\"w-full h-full object-cover\">"
+                        : "<svg class=\"w-6 h-6 text-slate-400\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"></rect></svg>";
+
+                    var topRow = [
+                        "<div class=\"flex items-start justify-between gap-3\">",
+                        "  <div class=\"flex items-center gap-3 min-w-0\">",
+                        "    <div class=\"w-12 h-12 rounded-2xl bg-slate-900 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center\">" + thumb + "</div>",
+                        "    <div class=\"min-w-0\">",
+                        "      <div class=\"flex items-center gap-2\">",
+                        "        <h3 class=\"text-sm font-bold text-white truncate\">" + esc(it.name) + "</h3>",
+                        "        <span class=\"text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300\">v" + esc(it.version) + "</span>",
+                        "      </div>",
+                        "      <p class=\"text-[11px] font-mono text-slate-400 truncate mt-0.5\">" + esc(it.pkgId) + "</p>",
+                        "      <p class=\"text-[10px] text-slate-500 mt-0.5\">" + esc(it.time) + " &bull; " + esc(it.mode) + "</p>",
+                        "    </div>",
+                        "  </div>",
+                        ok
+                            ? "<span class=\"inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0\"><svg class=\"w-3 h-3\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"></rect><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path></svg>Permanen</span>"
+                            : "<button type=\"button\" data-id=\"" + it.id + "\" data-name=\"" + esc(it.name) + "\" class=\"del-log-btn p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 shrink-0\"><svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"3 6 5 6 21 6\"></polyline><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"></path></svg></button>",
+                        "</div>"
+                    ].join("");
+
+                    var bottomRow = ok
+                        ? "<div class=\"pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px]\"><span class=\"text-slate-400 truncate\">" + esc(it.filename || "APK Terunduh") + "</span><span class=\"font-mono text-emerald-400 shrink-0\">Tersimpan di Download</span></div>"
+                        : "<div class=\"p-2.5 rounded-2xl bg-rose-950/40 border border-rose-500/25 text-[11px] font-mono text-rose-300\">" + esc(it.reason || "Error tidak diketahui") + "</div>";
+
+                    card.innerHTML = topRow + bottomRow;
+                    box.appendChild(card);
+                }
+
+                var delButtons = box.querySelectorAll(".del-log-btn");
+                for (var d = 0; d < delButtons.length; d++) {
+                    delButtons[d].addEventListener("click", function () {
+                        deleteTargetId = this.getAttribute("data-id");
+                        el("delItemName").textContent = this.getAttribute("data-name");
+                        el("confirmDeleteDialog").classList.remove("hidden");
+                        el("confirmDeleteDialog").classList.add("flex");
+                    });
+                }
+            }
+
+            function getWorkflowYamlV2() {
+                return [
                     "name: Build Android APK",
                     "on:",
                     "  workflow_dispatch:",
@@ -1147,7 +1283,7 @@
                     "              fs.writeFileSync(\"icon.png\", Buffer.from(data.icon_base64, \"base64\"));",
                     "            }",
                     "            fs.writeFileSync(\"package.json\", JSON.stringify({",
-                    "              name: \"apkforge-app\",",
+                    "              name: \"apex-android-app\",",
                     "              version: data.app_version,",
                     "              dependencies: {",
                     "                \"@capacitor/core\": \"6.1.2\",",
@@ -1187,10 +1323,11 @@
                     "          BUILD_TAG: ${{ github.event.inputs.build_tag }}",
                     "        run: |",
                     "          rm -f \".apkforge-staging/${BUILD_TAG}.json\"",
-                    "          git config user.name \"APK Forge Bot\"",
-                    "          git config user.email \"bot@apkforge.local\"",
+                    "          git config user.name \"APEX Build Bot\"",
+                    "          git config user.email \"bot@apexstudio.local\"",
                     "          git add -A",
                     "          git commit -m \"Cleanup staging ${BUILD_TAG}\" || true",
+                    "          git pull --rebase || true",
                     "          git push || true",
                     "",
                     "      - name: Upload Compiled APK Artifact",
@@ -1199,98 +1336,117 @@
                     "          name: compiled-android-apk",
                     "          path: app-release-signed.apk"
                 ].join("\n");
-
-                var blob = new Blob([yaml], { type: "text/yaml;charset=utf-8" });
-                triggerBlobDownload(blob, "build-apk.yml");
-                showToast("File build-apk.yml berhasil diunduh.", "success");
             }
 
-            function initApp() {
-                byId("nav-studio").addEventListener("click", function () { switchTab("studio"); });
-                byId("nav-history").addEventListener("click", function () { switchTab("history"); });
-                byId("nav-settings").addEventListener("click", function () { switchTab("settings"); });
+            function copyYamlToClipboard() {
+                var text = getWorkflowYamlV2();
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand("copy");
+                    notify("Workflow YAML v2 berhasil disalin ke clipboard!", "success");
+                } catch (e) {
+                    notify("Gagal menyalin otomatis, gunakan tombol Unduh File.", "error");
+                }
+                document.body.removeChild(ta);
+            }
 
-                byId("srcBtn-link").addEventListener("click", function () { setSourceType("link"); });
-                byId("srcBtn-html").addEventListener("click", function () { setSourceType("html"); });
-                byId("srcBtn-file").addEventListener("click", function () { setSourceType("file"); });
+            function init() {
+                el("tabBtn-studio").addEventListener("click", function () { activateView("studio"); });
+                el("tabBtn-history").addEventListener("click", function () { activateView("history"); });
+                el("tabBtn-cloud").addEventListener("click", function () { activateView("cloud"); });
+                el("headerCloudBadge").addEventListener("click", function () { activateView("cloud"); });
 
-                byId("appNameInput").addEventListener("input", updateLivePreview);
-                byId("appVersionInput").addEventListener("input", updateLivePreview);
-                byId("appIconInput").addEventListener("change", handleIconUpload);
-                byId("sourceFileInput").addEventListener("change", handleProjectFileUpload);
-                byId("insertSampleHtmlBtn").addEventListener("click", insertSampleHtml);
+                el("modeBtn-link").addEventListener("click", function () { selectInputMode("link"); });
+                el("modeBtn-html").addEventListener("click", function () { selectInputMode("html"); });
+                el("modeBtn-file").addEventListener("click", function () { selectInputMode("file"); });
 
-                byId("toggleAdvancedBtn").addEventListener("click", function () {
-                    var box = byId("advancedOptionsBox");
-                    var chev = byId("advancedChevron");
-                    box.classList.toggle("hidden");
-                    chev.classList.toggle("rotate-180");
+                el("appNameField").addEventListener("input", refreshMockup);
+                el("appVersionField").addEventListener("input", refreshMockup);
+                el("htmlEditorInput").addEventListener("input", refreshMockup);
+                el("iconFilePicker").addEventListener("change", onIconPicked);
+                el("projectFilePicker").addEventListener("change", onProjectFilePicked);
+
+                el("fillDemoHtmlBtn").addEventListener("click", function () {
+                    el("htmlEditorInput").value = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style>body{margin:0;background:#050811;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center}button{padding:12px 24px;border-radius:12px;border:none;background:#6366f1;color:#fff;font-weight:700}</style></head><body><div><h2>APEX Native App</h2><p>Berhasil dibungkus menjadi APK!</p><button onclick=\"this.textContent='Aktif!'\">Tes Tombol</button></div></body></html>";
+                    refreshMockup();
+                    notify("Template HTML contoh berhasil dimuat.", "info");
                 });
 
-                byId("buildSubmitBtn").addEventListener("click", initiateApkBuild);
+                el("toggleAdvBtn").addEventListener("click", function () {
+                    el("advSettingsDrawer").classList.toggle("hidden");
+                    el("advArrowIcon").classList.toggle("rotate-180");
+                });
 
-                var filterTypes = ["all", "success", "error"];
-                for (var f = 0; f < filterTypes.length; f++) {
-                    (function (ft) {
-                        byId("filterBtn-" + ft).addEventListener("click", function () {
-                            currentHistoryFilter = ft;
-                            for (var x = 0; x < filterTypes.length; x++) {
-                                var btn = byId("filterBtn-" + filterTypes[x]);
-                                if (filterTypes[x] === ft) {
-                                    btn.className = "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white";
-                                } else {
-                                    btn.className = "filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white";
-                                }
-                            }
-                            renderHistoryList();
+                el("startBuildBtn").addEventListener("click", executeCompile);
+
+                var flts = ["all", "success", "error"];
+                for (var i = 0; i < flts.length; i++) {
+                    (function (k) {
+                        el("flt-" + k).addEventListener("click", function () {
+                            historyFilter = k;
+                            syncFilterPills(k);
+                            drawHistory();
                         });
-                    })(filterTypes[f]);
+                    })(flts[i]);
                 }
 
-                byId("cancelDeleteBtn").addEventListener("click", function () {
-                    pendingDeleteId = null;
-                    byId("deleteConfirmModal").classList.add("hidden");
-                    byId("deleteConfirmModal").classList.remove("flex");
+                el("cancelDelModalBtn").addEventListener("click", function () {
+                    deleteTargetId = null;
+                    el("confirmDeleteDialog").classList.add("hidden");
+                    el("confirmDeleteDialog").classList.remove("flex");
                 });
 
-                byId("confirmDeleteBtn").addEventListener("click", function () {
-                    if (!pendingDeleteId) return;
-                    var records = getHistoryRecords();
-                    var updated = records.filter(function (r) {
-                        if (r.status === "SUCCESS") return true;
-                        return r.id !== pendingDeleteId;
+                el("confirmDelModalBtn").addEventListener("click", function () {
+                    if (!deleteTargetId) return;
+                    var updated = getHistory().filter(function (item) {
+                        if (item.status === "SUCCESS") return true;
+                        return item.id !== deleteTargetId;
                     });
-                    saveHistoryRecords(updated);
-                    pendingDeleteId = null;
-                    byId("deleteConfirmModal").classList.add("hidden");
-                    byId("deleteConfirmModal").classList.remove("flex");
-                    renderHistoryList();
-                    showToast("Log error berhasil dihapus secara manual.", "info");
+                    saveHistory(updated);
+                    deleteTargetId = null;
+                    el("confirmDeleteDialog").classList.add("hidden");
+                    el("confirmDeleteDialog").classList.remove("flex");
+                    drawHistory();
+                    notify("Log error dihapus.", "info");
                 });
 
-                byId("saveSettingsBtn").addEventListener("click", function () {
-                    var newSettings = {
-                        buildMode: byId("buildModeSelect").value,
-                        ghOwner: byId("ghOwnerInput").value.trim(),
-                        ghRepo: byId("ghRepoInput").value.trim() || "apk-forge-builder",
-                        ghToken: byId("ghTokenInput").value.trim()
+                el("saveCloudCfgBtn").addEventListener("click", function () {
+                    var cfg = {
+                        buildMode: "github",
+                        ghOwner: el("cfgOwnerInput").value.trim(),
+                        ghRepo: el("cfgRepoInput").value.trim() || "apk-forge-builder",
+                        ghToken: el("cfgTokenInput").value.trim()
                     };
-                    safeSetItem(STORAGE_SETTINGS_KEY, JSON.stringify(newSettings));
-                    updateHeaderEngineIndicator(newSettings);
-                    showToast("Pengaturan mesin build berhasil disimpan.", "success");
+                    writeStore(KEY_SETTINGS, JSON.stringify(cfg));
+                    syncCloudForm();
+                    notify("Konfigurasi GitHub berhasil disimpan.", "success");
                 });
 
-                byId("downloadWorkflowBtn").addEventListener("click", downloadWorkflowYaml);
+                el("testConnectionBtn").addEventListener("click", testGitHubConnection);
+                el("copyYamlBtn").addEventListener("click", copyYamlToClipboard);
+                el("downloadYamlFileBtn").addEventListener("click", function () {
+                    var blob = new Blob([getWorkflowYamlV2()], { type: "text/yaml;charset=utf-8" });
+                    triggerDownload(blob, "build-apk.yml");
+                    notify("File build-apk.yml v2 diunduh.", "success");
+                });
 
-                applySettingsToForm();
-                updateLivePreview();
-                updateHistoryBadge();
+                syncCloudForm();
+                refreshMockup();
+                saveHistory(getHistory());
+
+                var now = new Date();
+                el("liveDeviceClock").textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
             }
 
             if (document.readyState === "loading") {
-                document.addEventListener("DOMContentLoaded", initApp);
+                document.addEventListener("DOMContentLoaded", init);
             } else {
-                initApp();
+                init();
             }
         })();
     </script>
