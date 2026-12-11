@@ -27,6 +27,9 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Parse Staging Payload & Generate Capacitor Android Project
         env:
           BUILD_TAG: ${{ github.event.inputs.build_tag }}
